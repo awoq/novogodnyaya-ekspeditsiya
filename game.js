@@ -1082,7 +1082,7 @@
         return `<div class="shop-item${own ? " own" : ""}"><img src="${t.icon}" alt=""><div class="shop-name">${t.name}</div>
           ${own ? `<div class="shop-own">Ваша</div>` : `<button class="btn" data-buy="${id}" ${can ? "" : "disabled"}><img src="${RESOURCES.coin.icon}" alt=""> ${t.price}</button>`}</div>`;
       }).join("");
-      const extra = `<div class="shop-item odd" data-odd="orb"><div class="orb"></div><div class="shop-name">Сфера возвышения</div><div class="shop-own">Не продаётся</div></div>
+      const extra = `<div class="shop-item odd" data-odd="orb"><img src="assets/icons/orb.webp" alt="" class="orb"><div class="shop-name">Сфера возвышения</div><div class="shop-own">Не продаётся</div></div>
         <div class="shop-item odd${G.s.flags.egg_kcd ? " own" : ""}" data-odd="schnapps"><img src="${RESOURCES.dust.icon}" alt="" class="schnapps"><div class="shop-name">Шнапс-спаситель</div>
           ${G.s.flags.egg_kcd ? `<div class="shop-own">Выпит</div>` : `<button class="btn secondary" data-drink>Бесплатно</button>`}</div>`;
       const box = openModal(`<h2>Лавка Лиса</h2><p class="lead">Редкие игрушки для главной ёлки. У вас монет: <b>${G.s.res.coin || 0}</b>. Монеты прячутся в тайниках — ищите внимательнее.</p><div class="shop-grid">${items}${extra}</div><p class="shop-msg" id="shop-msg"></p>`);
@@ -1414,7 +1414,7 @@
     Object.values(SCENES).forEach(sc => { add(sc.bg); (sc.hotspots || []).forEach(h => { add(h.icon); if (h.sprite) add(h.sprite.src); }); });
     Object.values(BUILDINGS).forEach(b => { add(b.broken); add(b.fixed); add(b.star); });
     [SPEAKERS, ITEMS, RESOURCES, TOYS].forEach(o => Object.values(o).forEach(v => { add(v.img); add(v.icon); }));
-    ZONES.forEach(z => add(z.img)); add("assets/chars/tick_full.webp"); add("assets/bg/map.webp");
+    ZONES.forEach(z => add(z.img)); add("assets/chars/tick_full.webp"); add("assets/bg/map.webp"); add("assets/icons/orb.webp");
     const list = [...urls], tb = $("#title-buttons");
     tb.innerHTML = `<div class="loading"><div class="load-bar"><i id="load-fill"></i></div><div class="load-text" id="load-text">Собираем экспедицию…</div></div>`;
     let done = 0;
