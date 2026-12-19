@@ -1,0 +1,926 @@
+/* Новогодняя экспедиция — данные игры.
+   Координаты x/y — в процентах от сцены 1920×1080. h — высота спрайта в % высоты сцены. */
+
+const SPEAKERS = {
+  tick:    { name: "Тик",               img: "assets/chars/tick.webp" },
+  plombir: { name: "Пломбир",           img: "assets/chars/plombir.webp" },
+  hare:    { name: "Заяц-почтальон",    img: "assets/chars/hare.webp" },
+  walrus:  { name: "Морж",              img: "assets/chars/walrus.webp" },
+  master:  { name: "Мастер",            img: "assets/chars/master.webp" },
+  fox:     { name: "Лис",               img: "assets/chars/fox.webp" },
+  vyuga:   { name: "Вьюга",             img: "assets/chars/vyuga.webp" },
+  squirrel:{ name: "Белка",             img: null },
+  narrator:{ name: "",                  img: null },
+};
+
+const RESOURCES = {
+  crystal: { name: "Снежные кристаллы",   icon: "assets/icons/crystal.webp" },
+  gear:    { name: "Волшебные шестерёнки", icon: "assets/icons/gear.webp" },
+  dust:    { name: "Звёздная пыль",       icon: "assets/icons/stardust.webp" },
+  coin:    { name: "Золотые монеты",      icon: "assets/icons/coin.webp" },
+};
+
+const ITEMS = {
+  tick_gear:  { name: "Маленькая шестерёнка", icon: "assets/icons/tick_gear.webp" },
+  stick:      { name: "Палка",                icon: "assets/icons/stick.webp" },
+  line:       { name: "Моток лески",          icon: "assets/icons/line.webp" },
+  rod:        { name: "Удочка",               icon: "assets/icons/rod.webp" },
+  letter:     { name: "Письма Зайца",         icon: "assets/icons/letter.webp" },
+  skates:     { name: "Коньки",               icon: "assets/icons/skates.webp" },
+  lantern:    { name: "Фонарь",               icon: "assets/icons/lantern.webp" },
+  starmap:    { name: "Звёздная карта",       icon: "assets/icons/starmap.webp" },
+  code_scrap: { name: "Обрывок с кодом",      icon: "assets/icons/code_scrap.webp" },
+  key_half_1: { name: "Половинка ключа",      icon: "assets/icons/key_half_1.webp" },
+  key_half_2: { name: "Половинка ключа",      icon: "assets/icons/key_half_2.webp" },
+  key:        { name: "Ключ от Фабрики",      icon: "assets/icons/key.webp" },
+};
+
+/* Предметы, которые остаются в инвентаре навсегда (снаряжение). Их нельзя «потратить». */
+const GEAR_ITEMS = ["skates", "lantern", "starmap"];
+
+const RECIPES = [
+  { a: "stick", b: "line", result: "rod", text: "Палка + леска = удочка. Не шедевр, но рыба не придирчива." },
+  { a: "key_half_1", b: "key_half_2", result: "key", text: "Половинки защёлкнулись. Ключ снова целый." },
+];
+
+const ACHIEVEMENTS = [
+  { id: "tick",       name: "Снова в строю",    desc: "Починить Тика" },
+  { id: "curious",    name: "Любопытный",       desc: "Прочитать чужое письмо" },
+  { id: "tactful",    name: "Тактичный",        desc: "Вернуть письма нераспечатанными" },
+  { id: "detective",  name: "Следопыт",         desc: "Вычислить, кто унёс кристалл" },
+  { id: "hacker",     name: "Хакер",            desc: "Взломать терминал" },
+  { id: "cryptograph",name: "Криптограф",       desc: "Пройти шлюз по коду" },
+  { id: "normandy",   name: "Капитан саней",    desc: "Найти сани «Нормандия»" },
+  { id: "nohints",    name: "Сам справлюсь",    desc: "Пройти игру без подсказок" },
+  { id: "friend",     name: "Друг Вьюги",       desc: "Мирный финал" },
+  { id: "perfect",    name: "Перфекционист",    desc: "Все секреты и Фабрика" },
+  { id: "first_build",name: "Первый камень",    desc: "Починить первое здание" },
+  { id: "insider",    name: "Свой человек",     desc: "Найти все отсылки к любимым играм" },
+];
+
+/* Здания деревни. cost — какой ресурс и сколько нужно. */
+const BUILDINGS = {
+  snowman: {
+    name: "Домик снеговика", res: "crystal", cost: 3,
+    broken: "assets/sprites/snowman_broken.webp", fixed: "assets/sprites/snowman_fixed.webp",
+    x: 17, y: 97, h: 31,
+  },
+  workshop: {
+    name: "Мастерская подарков", res: "gear", cost: 3,
+    broken: "assets/sprites/workshop_broken.webp", fixed: "assets/sprites/workshop_fixed.webp",
+    x: 81, y: 99, h: 38,
+  },
+  observatory: {
+    name: "Обсерватория", res: "dust", cost: 3,
+    broken: "assets/sprites/observatory_broken.webp", fixed: "assets/sprites/observatory_fixed.webp",
+    x: 24, y: 57, h: 30,
+  },
+  factory: {
+    name: "Фабрика игрушек", res: null, cost: 0, secret: true,
+    broken: "assets/sprites/factory_locked.webp", fixed: "assets/sprites/factory_working.webp",
+    x: 73, y: 56, h: 25,
+  },
+  tree: {
+    name: "Главная ёлка", res: null, cost: 0,
+    broken: "assets/sprites/tree_bare.webp", fixed: "assets/sprites/tree_bare.webp",
+    star: "assets/sprites/star.webp",
+    x: 50, y: 70, h: 50,
+  },
+};
+
+/* Зоны карты */
+const ZONES = [
+  { id: "village", name: "Деревня Огонёк",     img: "assets/bg/village.webp", need: null },
+  { id: "forest",  name: "Заснеженный лес",    img: "assets/bg/forest.webp",  need: g => g.s.flags.tickFixed, lockNote: "Сначала почините Тика" },
+  { id: "lake",    name: "Замёрзшее озеро",    img: "assets/bg/lake.webp",    need: g => g.hasItem("skates"), lockNote: "По льду без коньков не пройти" },
+  { id: "cave",    name: "Тёмная пещера",      img: "assets/bg/cave.webp",    need: g => g.hasItem("lantern"), lockNote: "Слишком темно — нужен фонарь" },
+  { id: "peak",    name: "Вершина",            img: "assets/bg/peak.webp",    need: g => g.hasItem("starmap"), lockNote: "Путь знают только звёзды — нужна звёздная карта" },
+];
+
+/* Ледяная тропа: S — старт, C — кристалл, # — сугроб. Решение за 10 ходов: URDRURULDR */
+const ICE_LEVEL = [
+  "...#...",
+  ".......",
+  ".....C.",
+  "....##.",
+  "..#....",
+  "S.#..#.",
+];
+
+/* ─────────────── Сцены ─────────────── */
+
+const SCENES = {
+
+  village: {
+    title: "Деревня Огонёк",
+    bg: "assets/bg/village.webp",
+    buildings: ["observatory", "factory", "tree", "snowman", "workshop"],
+    hotspots: [
+      {
+        id: "tick_broken", x: 43, y: 86, label: "Механический совёнок",
+        sprite: { src: "assets/chars/tick_full.webp", h: 15, dim: true },
+        visible: g => !g.s.flags.tickFixed,
+        click: g => g.say([
+          { who: null, text: "Механический совёнок из латуни. Глаза погасли, а в груди — пустое гнездо для шестерёнки." },
+        ]),
+        use: {
+          tick_gear: g => {
+            g.takeItem("tick_gear");
+            g.s.flags.tickFixed = true;
+            g.unlockAch("tick");
+            g.refresh();
+            g.say([
+              { who: "tick", text: "Тик-так… Тик-так! Работаю! Благодарю, экспедиция." },
+              { who: "tick", text: "Я Тик, хранитель деревенских механизмов. Был им, пока Вьюга не швырнула меня в сугроб." },
+              { who: "tick", text: "Деревня разрушена, но всё поправимо. Каждый дом можно починить — нужны материалы, которые Вьюга разнесла по округе." },
+              { who: "tick", text: "Начнём с Домика снеговика: ему нужны три снежных кристалла. Они в Заснеженном лесу. Карта — справа вверху." },
+              { who: "tick", text: "Я полечу с тобой. Застрянешь — жми «Подсказку», я что-нибудь придумаю." },
+            ]);
+          },
+        },
+      },
+      {
+        id: "msg_village", x: 66, y: 70, label: "Надпись на снегу", kind: "msg",
+        click: g => eldenMsg(g, "Впереди нечто потрясающее… отсутствует", 1347, true),
+      },
+      {
+        id: "glint", x: 58, y: 80, label: "Что-то блестит в снегу",
+        visible: g => !g.s.flags.tickFixed && !g.hasItem("tick_gear"),
+        click: g => {
+          g.giveItem("tick_gear");
+          g.say([{ who: null, text: "В снегу — маленькая латунная шестерёнка с бирюзовой серединкой. Кажется, она откуда-то выпала." }]);
+        },
+      },
+      {
+        id: "stall", x: 9, y: 54, label: "Лавка Лиса", kind: "npc",
+        click: g => foxTalk(g),
+      },
+      {
+        id: "sleigh", x: 91, y: 58, label: "Старые сани",
+        visible: g => g.s.flags.tickFixed,
+        click: g => {
+          if (g.s.flags.normandy) {
+            g.say([{ who: null, text: "Сани «Нормандия». Капитана нигде не видно, записка на месте." }]);
+            return;
+          }
+          g.s.flags.normandy = true;
+          g.addRes("coin", 2);
+          g.unlockAch("normandy");
+          g.say([
+            { who: null, text: "На борту саней облупившимися буквами выведено: «НОРМАНДИЯ». Под сиденьем — записка и две монеты." },
+            { who: null, text: "«Ушёл спасать галактику. Вернусь к Новому году. Сани не трогать. — Капитан»" },
+            { who: "tick", text: "Не трогать — значит не трогать. А монеты, думаю, он оставил на чай." },
+          ]);
+        },
+      },
+    ],
+  },
+
+  forest: {
+    title: "Заснеженный лес",
+    bg: "assets/bg/forest.webp",
+    hotspots: [
+      {
+        id: "kenshi_note", x: 40, y: 66, label: "Записка на палке",
+        click: g => {
+          g.s.flags.egg_kenshi = true; checkEggs(g);
+          g.say([
+            { who: null, text: "К палке привязана записка, нацарапанная углём: «ОТДАЙ ЕДУ. ПОЖАЛУЙСТА. МЫ ОЧЕНЬ ГОЛОДНЫЕ. — Голодные бандиты»." },
+            { who: "tick", text: "Голодные бандиты? В нашем лесу? По-моему, они заблудились. Очень, очень далеко заблудились." },
+          ]);
+        },
+      },
+      {
+        id: "ice", x: 24, y: 84, label: "Ледяная тропа",
+        visible: g => !g.s.flags.iceSolved,
+        click: g => g.openIce(),
+      },
+      {
+        id: "hare", x: 12, y: 62, label: "Заяц-почтальон", kind: "npc",
+        click: g => hareTalk(g),
+      },
+      { id: "letter1", x: 33, y: 51, label: "Письмо", icon: "assets/icons/letter.webp",
+        visible: g => g.s.flags.hareAsked && !g.s.picked.letter1, click: g => pickLetter(g, "letter1") },
+      { id: "letter2", x: 63, y: 57, label: "Письмо", icon: "assets/icons/letter.webp",
+        visible: g => g.s.flags.hareAsked && !g.s.picked.letter2, click: g => pickLetter(g, "letter2") },
+      { id: "letter3", x: 93, y: 73, label: "Письмо", icon: "assets/icons/letter.webp",
+        visible: g => g.s.flags.hareAsked && !g.s.picked.letter3, click: g => pickLetter(g, "letter3") },
+      {
+        id: "tracks", x: 55, y: 77, label: "Следы на снегу",
+        visible: g => !g.s.flags.tracksSolved,
+        click: g => g.openLogic(),
+      },
+      {
+        id: "stick", x: 7, y: 83, label: "Палка", icon: "assets/icons/stick.webp",
+        visible: g => !g.s.picked.stick,
+        click: g => { g.s.picked.stick = true; g.giveItem("stick"); g.tickSay("Палка. Осталось найти камень — и это классический старт выживания."); },
+      },
+      {
+        id: "line", x: 73, y: 82, label: "Моток лески", icon: "assets/icons/line.webp",
+        visible: g => !g.s.picked.line,
+        click: g => { g.s.picked.line = true; g.giveItem("line"); },
+      },
+      {
+        id: "hollow", x: 81, y: 41, label: "Тёмное дупло", kind: "locked",
+        visible: g => !g.s.picked.hollow,
+        click: g => {
+          if (!g.hasItem("lantern")) {
+            g.say([{ who: "tick", text: "Там что-то есть, но темно, как в кармане у Вьюги. Без фонаря я туда не полезу. И тебе не советую." }]);
+            return;
+          }
+          g.s.picked.hollow = true;
+          g.addRes("coin", 3);
+          g.refresh();
+          g.say([{ who: null, text: "Фонарь выхватывает из темноты беличий тайник: орехи, пуговица и три золотые монеты." }]);
+        },
+      },
+    ],
+  },
+
+  lake: {
+    title: "Замёрзшее озеро",
+    bg: "assets/bg/lake.webp",
+    hotspots: [
+      {
+        id: "walrus", x: 84, y: 62, label: "Морж-рыбак", kind: "npc",
+        click: g => {
+          if (g.s.flags.walrusDone) {
+            g.say([{ who: "walrus", text: "Клюёт! Впервые за сорок лет клюёт под Новый год. Спасибо, экспедиция." }]);
+            return;
+          }
+          g.say([
+            { who: "walrus", text: "Сорок лет рыбачу на этом озере. А нынче Вьюга унесла удочку. Сижу, смотрю в лунку. Лунка смотрит на меня." },
+            { who: "walrus", text: "Мой род правит этой прорубью двенадцать поколений. Претензий на неё не принимаю." },
+            { who: "walrus", text: "Будет удочка — будет и разговор. У меня тут кое-что завалялось, тебе пригодится." },
+          ]);
+        },
+        use: {
+          rod: g => {
+            g.takeItem("rod");
+            g.s.flags.walrusDone = true;
+            g.addRes("gear", 1);
+            g.say([
+              { who: "walrus", text: "Вот это вещь! Палка, леска… Простота — сестра рыбалки." },
+              { who: "walrus", text: "Держи. Выудил на прошлой неделе — блестит, а мне ни к чему." },
+            ]);
+          },
+        },
+      },
+      {
+        id: "machine", x: 25, y: 58, label: "Вмёрзший механизм",
+        click: g => {
+          if (g.s.flags.gearsSolved) { g.say([{ who: "tick", text: "Механизм крутится и тихо поскрипывает. Звучит как музыка. Ну, почти." }]); return; }
+          g.openGears();
+        },
+      },
+      {
+        id: "sluice", x: 44.5, y: 32, label: "Терминал шлюза",
+        click: g => {
+          if (g.s.flags.sluiceOpen) { g.say([{ who: "tick", text: "Шлюз открыт, терминал мирно мигает. Мы его победили — по-хорошему или по-плохому." }]); return; }
+          g.openTerminal();
+        },
+      },
+      {
+        id: "msg_lake", x: 42, y: 84, label: "Надпись на льду", kind: "msg",
+        click: g => eldenMsg(g, "Впереди сундук", 862),
+      },
+      {
+        id: "chest", x: 55, y: 71, label: "Тень подо льдом", icon: "assets/icons/starmap.webp",
+        visible: g => g.hasItem("starmap") && !g.s.picked.chest,
+        click: g => {
+          g.s.picked.chest = true;
+          g.sfx("ice");
+          g.addRes("coin", 3);
+          g.giveItem("key_half_1");
+          g.say([
+            { who: null, text: "Звёздная карта светится над этим местом. Подо льдом — сундучок. Коньки отлично подходят, чтобы проломить лёд." },
+            { who: null, text: "Внутри — три монеты и половинка старинного латунного ключа со снежинкой." },
+            { who: "tick", text: "Половинка ключа… Где-то должна быть вторая. И я, кажется, знаю, какой замок она открывает." },
+          ]);
+          checkPerfect(g);
+        },
+      },
+      { id: "scrap1", x: 72, y: 78, label: "Обрывок бумаги", icon: "assets/icons/code_scrap.webp",
+        visible: g => !g.s.picked.scrap1, click: g => pickScrap(g, "scrap1") },
+      { id: "scrap2", x: 6, y: 47, label: "Обрывок бумаги", icon: "assets/icons/code_scrap.webp",
+        visible: g => !g.s.picked.scrap2, click: g => pickScrap(g, "scrap2") },
+      { id: "scrap3", x: 73, y: 46, label: "Обрывок бумаги", icon: "assets/icons/code_scrap.webp",
+        visible: g => !g.s.picked.scrap3, click: g => pickScrap(g, "scrap3") },
+    ],
+  },
+
+  cave: {
+    title: "Тёмная пещера",
+    bg: "assets/bg/cave.webp",
+    hotspots: [
+      {
+        id: "mirrors", x: 58, y: 52, label: "Ледяные зеркала",
+        click: g => {
+          if (g.s.flags.mirrorsSolved) { g.say([{ who: "tick", text: "Луч фонаря всё ещё пляшет по зеркалам. Красиво — хоть открытку рисуй." }]); return; }
+          g.openMirrors();
+        },
+      },
+      {
+        id: "paintings", x: 12, y: 38, label: "Наскальная надпись",
+        click: g => {
+          if (g.s.flags.cipherSolved) { g.say([{ who: "tick", text: "«Звезда». Древние жители явно знали, чем закончится эта история." }]); return; }
+          g.openAnswer(CIPHER);
+        },
+      },
+      {
+        id: "passage", x: 88, y: 55, label: "Трещина в стене", icon: "assets/icons/starmap.webp",
+        visible: g => g.hasItem("starmap") && !g.s.picked.passage,
+        click: g => {
+          g.s.picked.passage = true;
+          g.addRes("coin", 2);
+          g.giveItem("key_half_2");
+          g.say([
+            { who: null, text: "На звёздной карте здесь мерцает точка. За трещиной — узкий проход и ниша, где Вьюга спрятала свои трофеи." },
+            { who: null, text: "Две монеты и половинка латунного ключа — та, что с бородкой." },
+            { who: "tick", text: "Хватай и уходим, синий портал вот-вот закроется! …А, нет. Это просто лёд синим блестит. Всё равно пошли." },
+          ]);
+          checkPerfect(g);
+        },
+      },
+      {
+        id: "guard", x: 40, y: 47, label: "Голос из темноты", kind: "npc",
+        click: g => gothicGuard(g),
+      },
+      {
+        id: "echo", x: 26, y: 30, label: "Гулкий тоннель", kind: "npc",
+        click: g => {
+          if (g.s.flags.echoSolved) { g.say([{ who: null, text: "Из тоннеля доносится довольное: «…сибо… сибо…»" }]); return; }
+          g.openAnswer(ECHO);
+        },
+      },
+    ],
+  },
+  peak: {
+    title: "Вершина",
+    bg: "assets/bg/peak.webp",
+    hotspots: [
+      {
+        id: "msg_peak", x: 30, y: 80, label: "Надпись на снегу", kind: "msg",
+        click: g => eldenMsg(g, "Впереди объятия", 2024),
+      },
+      {
+        id: "vyuga", x: 50, y: 30, label: "Вьюга", kind: "npc",
+        visible: g => !g.s.ending,
+        click: g => vyugaTalk(g),
+      },
+    ],
+  },
+
+  factory: {
+    title: "Фабрика игрушек",
+    bg: "assets/bg/factory.webp",
+    hotspots: [
+      {
+        id: "factory_term", x: 51, y: 42, label: "Главный терминал",
+        click: g => {
+          if (g.s.built.factory) { g.say([{ who: "tick", text: "Конвейеры гудят, игрушки едут. Фабрика снова работает." }]); return; }
+          g.openFactoryHack();
+        },
+      },
+    ],
+  },
+};
+
+/* ─────────────── Сюжетные функции ─────────────── */
+
+function hareTalk(g) {
+  const f = g.s.flags;
+  if (f.hareDone) {
+    g.say([{ who: "hare", text: "Все письма на месте. Теперь бы ещё понять, куда их нести…" }]);
+    return;
+  }
+  if (!f.hareAsked) {
+    f.hareAsked = true;
+    g.refresh();
+    g.say([
+      { who: "hare", text: "Ой! Простите, я весь на нервах. Вьюга налетела и разметала письма из моей сумки!" },
+      { who: "hare", text: "Их было три. Они где-то здесь, в лесу. Без них мне в деревне лучше не показываться. Поможете?" },
+      { who: "hare", text: "Только… вы читать-то умеете? В этих краях, знаете ли, не каждый умеет." },
+    ]);
+    return;
+  }
+  const found = ["letter1", "letter2", "letter3"].filter(k => g.s.picked[k]).length;
+  if (found < 3) {
+    g.say([{ who: "hare", text: `Нашли ${found} из трёх. Остальные где-то неподалёку — Вьюга далеко не уносит, она ленивая.` }]);
+    return;
+  }
+  g.say([
+    { who: "hare", text: "Все три! Вы меня спасли." },
+    { who: "tick", text: "Странно. На конвертах нет ни адреса, ни имени. Только печать-снежинка." },
+    {
+      who: null, text: "Что сделать с письмами?",
+      choices: [
+        { text: "«Можно, я прочитаю одно? Вдруг поймём, куда их нести»", then: g => readLetter(g) },
+        { text: "«Вот ваши письма. Чужое я читать не буду»", then: g => returnLetters(g) },
+      ],
+    },
+  ]);
+}
+
+function pickLetter(g, key) {
+  g.s.picked[key] = true;
+  const found = ["letter1", "letter2", "letter3"].filter(k => g.s.picked[k]).length;
+  if (found === 1) g.giveItem("letter", { silent: false });
+  g.toast(`Письмо ${found} из 3`, ITEMS.letter.icon);
+  g.refresh();
+}
+
+function readLetter(g) {
+  g.takeItem("letter");
+  g.s.flags.hareDone = true;
+  g.s.flags.readLetter = true;
+  g.unlockAch("curious");
+  g.addRes("crystal", 1);
+  g.say([
+    { who: null, html: `<span class="letter">«Дорогие жители Огонька! Каждый год я смотрю на ваш праздник с вершины горы. Огни, музыка, смех… Может быть, в этом году вы позовёте и меня? — В.»</span>` },
+    { who: "hare", text: "Это… это письма с вершины. Они приходят каждую зиму, а я так и не узнал, от кого." },
+    { who: "hare", text: "Держите, нашёл, пока искал письма. Вам нужнее." },
+  ]);
+}
+
+function returnLetters(g) {
+  g.takeItem("letter");
+  g.s.flags.hareDone = true;
+  g.s.flags.hareToy = true;
+  g.unlockAch("tactful");
+  g.addRes("crystal", 1);
+  g.say([
+    { who: "hare", text: "Редкая порядочность в наши метельные дни!" },
+    { who: "hare", text: "Держите кристалл — нашёл, пока искал письма. И вот, сам вырезал: игрушка на ёлку. Повесите в конце." },
+  ]);
+}
+
+/* Подсказки Тика — по текущему состоянию, от первого невыполненного шага */
+function getHint(g) {
+  const s = g.s, f = s.flags;
+  if (!f.tickFixed) {
+    if (!g.hasItem("tick_gear")) return "Тик пока молчит. Осмотри снег на площади: там что-то блестит.";
+    return "Выбери шестерёнку в инвентаре внизу, а потом нажми на совёнка.";
+  }
+  if (!s.built.snowman) {
+    if (s.res.crystal >= 3) return "Три кристалла есть! Возвращайся в деревню и нажми на Домик снеговика.";
+    if (s.scene !== "forest") return "Кристаллы — в Заснеженном лесу. Открой карту справа вверху.";
+    const left = [];
+    if (!f.iceSolved) left.push("ледяная тропа у ручья");
+    if (!f.hareDone) left.push(f.hareAsked ? "письма Зайца — ищи конверты по лесу" : "Заяц-почтальон слева, у ели");
+    if (!f.tracksSolved) left.push("следы на снегу у ручья");
+    return "Кристаллы ещё здесь: " + left.join("; ") + ".";
+  }
+  if (!s.built.workshop) {
+    if (s.res.gear >= 3) return "Три шестерёнки есть! Возвращайся в деревню и почини Мастерскую подарков.";
+    if (!f.lakeVisited || s.scene !== "lake") return "Шестерёнки ждут на Замёрзшем озере. Открой карту.";
+    const left = [];
+    if (!f.gearsSolved) left.push("вмёрзший механизм слева — поверни валы, чтобы вращение дошло до колеса");
+    if (!f.walrusDone) {
+      if (g.hasItem("rod")) left.push("отдай удочку Моржу: выбери её и нажми на хижину");
+      else if (g.hasItem("stick") && g.hasItem("line")) left.push("Моржу нужна удочка: выбери палку и нажми на леску");
+      else left.push("Моржу нужна удочка — палка и леска лежат в лесу");
+    }
+    if (!f.sluiceOpen) {
+      const n = ["scrap1", "scrap2", "scrap3"].filter(k => s.picked[k]).length;
+      left.push(n < 3 ? `терминал шлюза: найди обрывки с подсказками (${n} из 3) — или попробуй взлом` : "терминал шлюза: все подсказки собраны, код — три цифры");
+    }
+    return "На озере осталось: " + left.join("; ") + ".";
+  }
+  if (!s.built.observatory) {
+    if (s.res.dust >= 3) return "Три горсти звёздной пыли! Возвращайся в деревню и почини Обсерваторию.";
+    if (s.scene !== "cave") return (!s.picked.hollow ? "С фонарём можно заглянуть в тёмное дупло в лесу — там монеты. А звёздная пыль ждёт в Тёмной пещере." : "Звёздная пыль ждёт в Тёмной пещере. Открой карту.");
+    const left = [];
+    if (!f.mirrorsSolved) left.push("ледяные зеркала — поворачивай их, чтобы луч фонаря дошёл до кристалла на постаменте");
+    if (!f.cipherSolved) left.push("надпись на стене слева — часть знаков стёрлась, но слово угадывается");
+    if (!f.echoSolved) left.push("гулкий тоннель — Эхо повторяет только окончания, прислушайся к ним");
+    return "В пещере осталось: " + left.join("; ") + ".";
+  }
+  if (!g.hasItem("starmap")) return "Нажми на Обсерваторию и найди в телескоп созвездие Путеводной Звезды.";
+  if (!s.ending) {
+    const extra = [];
+    if (!s.picked.hollow) extra.push("тёмное дупло в лесу");
+    if (!s.picked.chest) extra.push("тень подо льдом на озере");
+    if (!s.picked.passage) extra.push("трещина в стене пещеры");
+    if (g.hasItem("key_half_1") && g.hasItem("key_half_2")) extra.push("две половинки ключа — соедини их в инвентаре");
+    if (g.hasItem("key")) extra.push("ключ: выбери его и нажми на Фабрику игрушек");
+    if (s.flags.factoryOpen && !s.built.factory) extra.push("Фабрика: взломай главный терминал");
+    return "Путь на Вершину открыт — там ждёт Вьюга." + (extra.length ? " А по желанию: " + extra.join("; ") + "." : "");
+  }
+  return "Всё сделано! Можно ещё поукрашать ёлку: нажми на неё на площади.";
+}
+
+/* Головоломка «Следы на снегу» */
+const LOGIC = {
+  title: "Следы на снегу",
+  lead: "Здесь лежал кристалл — осталась только ямка в снегу и три цепочки следов: беличьи, сорочьи и ежиные. Все трое сидят неподалёку и уверяют, что они ни при чём.",
+  statements: [
+    { who: "Белка",  text: "«Я кристалл не брала»." },
+    { who: "Сорока", text: "«Его взял Ёж»." },
+    { who: "Ёж",     text: "«Сорока врёт»." },
+  ],
+  rule: "Тик: «Я эту троицу знаю: правду из них сегодня говорит только один». Кто унёс кристалл?",
+  options: ["Белка", "Сорока", "Ёж"],
+  answer: "Белка",
+  wrong: {
+    "Сорока": "Если вор — Сорока, то правду говорят и Белка, и Ёж. Двое правдивых — не сходится.",
+    "Ёж":     "Если вор — Ёж, то правду говорят и Белка, и Сорока. Двое правдивых — не сходится.",
+  },
+};
+
+/* Что происходит после починки здания */
+function onBuilt(g, id) {
+  if (id === "snowman") {
+    g.giveItem("skates");
+    g.say([
+      { who: "plombir", text: "Хм. Крыша на месте. Стены на месте. Морковка… на месте! Ладно, признаю: неплохо." },
+      { who: "plombir", text: "Я Пломбир. Я не просил, чтобы меня спасали. Но… спасибо." },
+      { who: "plombir", text: "Держи, мои старые коньки. Мне они без надобности: у меня, видишь ли, нет ног. А по озеру без них не пройти." },
+      { who: "tick", text: "Коньки! На карте открылось Замёрзшее озеро." },
+    ]);
+    return;
+  }
+  if (id === "workshop") {
+    g.giveItem("lantern");
+    g.say([
+      { who: "master", text: "Мои станки! Мои верстаки! Эх, экспедиция, вы не представляете, как я соскучился по запаху стружки." },
+      { who: "master", text: "Я Мастер. Делаю подарки для всей деревни — когда мне не мешают метели." },
+      { who: "master", text: "Вот, собрал вам из старых запасов. Фонарь — пригодится там, куда луна не заглядывает." },
+      { who: "tick", text: "Фонарь! Теперь откроется Тёмная пещера. И, кстати, помнишь тёмное дупло в лесу? Самое время туда заглянуть." },
+    ]);
+    return;
+  }
+  if (id === "observatory") {
+    g.say([
+      { who: "tick", text: "Обсерватория! Я тут когда-то протирал линзы. И подглядывал за звёздами — исключительно в научных целях." },
+      { who: "tick", text: "На старых картах путь на вершину отмечен созвездием Путеводной Звезды. Найдём его в телескоп — будет и дорога." },
+    ], () => g.openConstellation());
+    return;
+  }
+  g.say([{ who: "tick", text: `${BUILDINGS[id].name} снова как новенькая! Деревня оживает.` }]);
+}
+
+/* ─────────────── Озеро ─────────────── */
+
+/* Обрывки с подсказками к коду шлюза. Ответ — 042 (единственный, проверено перебором). */
+const SCRAPS = {
+  scrap1: ["682 — одна цифра верна и стоит на своём месте", "614 — одна цифра верна, но не на своём месте"],
+  scrap2: ["206 — две цифры верны, но обе не на своих местах", "738 — ни одной верной цифры"],
+  scrap3: ["780 — одна цифра верна, но не на своём месте"],
+};
+const SLUICE_CODE = "042";
+
+function pickScrap(g, key) {
+  g.s.picked[key] = true;
+  const n = ["scrap1", "scrap2", "scrap3"].filter(k => g.s.picked[k]).length;
+  if (n === 1) g.giveItem("code_scrap", { silent: true });
+  g.refresh();
+  g.say([
+    { who: null, html: `Обрывок ${n} из 3. Чьим-то аккуратным почерком:<span class="letter">${SCRAPS[key].join("<br>")}</span>` },
+    ...(n === 1 ? [{ who: "tick", text: "Похоже на подсказки к коду. Все найденные обрывки будут видны в терминале шлюза." }] : []),
+  ]);
+}
+
+/* Механизм: поверни валы так, чтобы вращение дошло от рукояти (слева) до большого колеса (справа).
+   Типы: I — прямой вал, L — угол, T — тройник. rot — поворот по часовой стрелке (×90°). */
+const GEAR_LEVEL = {
+  w: 5, h: 4,
+  src: { x: 0, y: 1 },   // рукоять слева от клетки (0,1)
+  dst: { x: 4, y: 2 },   // колесо справа от клетки (4,2)
+  tiles: [
+    // y = 0
+    ["L", 2], ["L", 3], ["I", 0], ["L", 0], ["T", 1],
+    // y = 1
+    ["I", 0], ["L", 1], ["T", 2], ["I", 1], ["L", 2],
+    // y = 2
+    ["T", 3], ["I", 0], ["L", 1], ["L", 2], ["I", 0],
+    // y = 3
+    ["L", 1], ["T", 0], ["I", 1], ["L", 3], ["T", 2],
+  ],
+};
+
+function onLakeReward(g, kind) {
+  if (kind === "gears") {
+    g.s.flags.gearsSolved = true;
+    g.addRes("gear", 1);
+    g.say([
+      { who: null, text: "Валы сцепляются, лёд трескается, и большое колесо со скрипом проворачивается. Из ступицы выпадает блестящая шестерёнка." },
+      { who: "tick", text: "Классическая механика. Обожаю. Если бы у меня было сердце, оно бы сейчас тикало чаще." },
+    ]);
+  } else {
+    g.s.flags.sluiceOpen = true;
+    if (g.hasItem("code_scrap")) g.takeItem("code_scrap");
+    g.addRes("gear", 1);
+    g.say([
+      { who: null, text: "Терминал мигает зелёным, створки шлюза со стоном расходятся. В желобе застряла шестерёнка." },
+      { who: "tick", text: kind === "hack" ? "Взлом без единого выстрела. Где-то в далёком будущем один человек с аугментациями гордится тобой." : "Код с первой попытки — ну, с какой-то попытки. Логика победила." },
+    ]);
+  }
+}
+
+/* ─────────────── Пещера ─────────────── */
+
+/* Зеркала: луч фонаря входит слева в ряд src и идёт вправо. M — зеркало (поворачивается щелчком),
+   # — ледяная глыба, T — кристалл. Решение (единственное по сути): см. MIRROR_LEVEL.solution. */
+const MIRROR_LEVEL = {
+  grid: [
+    "M...M#M",
+    "...T...",
+    "M..M..#",
+    "....M.#",
+    "#......",
+  ],
+  srcRow: 3,
+  start: { "0,0": "\\", "4,0": "/", "6,0": "/", "0,2": "/", "3,2": "\\", "4,3": "\\" },
+  // solution: { "0,0": "/", "4,0": "\\", "0,2": "\\", "3,2": "/", "4,3": "/" }
+};
+
+const CIPHER = {
+  flag: "cipherSolved", ach: null,
+  title: "Наскальная надпись",
+  lead: "Древние жители Огонька оставили надпись. Рядом выбит ключ — но время стёрло часть знаков.",
+  html: `<div class="runes"><div class="rune-msg">ᛉ ᚹ ᛖ ᛉ ᛞ ᚨ</div>
+    <div class="rune-key">${[["ᛉ","З"],["ᚹ","В"],["ᛞ","Д"],["ᛚ","Л"],["ᛊ","С"],["ᛏ","Т"],["ᚾ","Н"],["ᛟ","О"]].map(([r,l]) => `<span><b>${r}</b> = ${l}</span>`).join("")}
+    <span class="worn"><b>ᛖ</b> = ?</span><span class="worn"><b>ᚨ</b> = ?</span></div></div>`,
+  prompt: "Что здесь написано?",
+  answers: ["звезда", "звёзда"],
+  wrong: "Тик: Не сходится. Подставь известные буквы — а недостающие подскажет смысл.",
+  reward: g => {
+    g.addRes("dust", 1);
+    g.say([
+      { who: null, text: "Под надписью со щелчком отходит каменная плитка. В нише — склянка звёздной пыли." },
+      { who: "tick", text: "«Звезда». Древние жители явно знали, чем закончится эта история." },
+    ]);
+  },
+};
+
+const ECHO = {
+  flag: "echoSolved", ach: null,
+  title: "Гулкий тоннель",
+  lead: "Тик крикнул в тоннель «Эй!», и Эхо ответило загадкой. Беда в том, что Эхо повторяет только окончания.",
+  html: `<div class="echo">
+    <div class="echo-line">«Я живу там, где никто не говорит…» <i>…рит… рит…</i></div>
+    <div class="echo-line">«Меня легко нарушить, но нельзя потрогать…» <i>…гать… гать…</i></div>
+    <div class="echo-line">«Стоит назвать меня — и меня уже нет…» <i>…нет… нет…</i></div>
+    <div class="echo-line">«Кто я?» <i>…на… на… на…</i></div></div>`,
+  prompt: "Ответь Эху:",
+  answers: ["тишина", "молчание", "безмолвие"],
+  wrong: "Эхо: …нет… нет… нет…",
+  reward: g => {
+    g.addRes("dust", 1);
+    g.say([
+      { who: null, text: "«…ши-на… на… на…» — довольно повторяет Эхо. С потолка тоннеля осыпается мерцающая пыль." },
+      { who: "tick", text: "Ты только что сказал «тишина» — и тишины не стало. Эхо обожает эту шутку. Ей тут одиноко." },
+    ]);
+  },
+};
+
+function onMirrorsSolved(g) {
+  g.s.flags.mirrorsSolved = true;
+  g.addRes("dust", 1);
+  g.say([
+    { who: null, text: "Луч, отразившись от пяти зеркал, ударяет в кристалл на постаменте. Тот вспыхивает — и рассыпается звёздной пылью." },
+    { who: "tick", text: "Физика! Угол падения равен углу отражения. Записываю в мемуары." },
+  ]);
+}
+
+/* Созвездие Путеводной Звезды: найти 5 звёзд и соединить их пентаграммой. */
+const CONSTELLATION = {
+  // координаты в процентах поля 1000×600
+  stars: [
+    [696, 181], [790, 330], [676, 466], [513, 399], [525, 224],   // 0–4: Путеводная Звезда (повёрнута)
+    [288, 141], [428, 266], [362, 417], [204, 413], [170, 239],   // кривой «двойник»
+    [844, 249], [876, 86], [692, 277], [189, 117], [61, 547], [65, 157], [381, 542],
+  ],
+  edges: [[0, 2], [2, 4], [4, 1], [1, 3], [3, 0]],
+};
+
+function onConstellationSolved(g) {
+  g.s.flags.constellation = true;
+  g.giveItem("starmap");
+  g.say([
+    { who: null, text: "Пять звёзд вспыхивают одна за другой, и на пергаменте под телескопом проступает карта: тропа от деревни к самой вершине." },
+    { who: "tick", text: "Путь на вершину открыт! А ещё карта светится в местах, где Вьюга что-то спрятала. Секреты, мой любимый жанр." },
+  ]);
+}
+
+/* ─────────────── Игрушки для ёлки ─────────────── */
+
+const TOYS = {
+  ball_red:    { name: "Красный шар",        icon: "assets/toys/ball_red.webp",    from: "base" },
+  ball_teal:   { name: "Шар со снежинкой",   icon: "assets/toys/ball_teal.webp",   from: "base" },
+  bell:        { name: "Колокольчик",        icon: "assets/toys/bell.webp",        from: "base" },
+  icicle:      { name: "Сосулька",           icon: "assets/toys/icicle.webp",      from: "base" },
+  gingerbread: { name: "Пряничная звезда",   icon: "assets/toys/gingerbread.webp", from: "base" },
+  glass_house: { name: "Стеклянный домик",   icon: "assets/toys/glass_house.webp", from: "base" },
+  pinecone:    { name: "Золотая шишка",      icon: "assets/toys/pinecone.webp",    from: "base" },
+  hare:        { name: "Деревянный заяц",    icon: "assets/toys/hare.webp",        from: "hare" },
+  owl:         { name: "Стеклянная сова",    icon: "assets/toys/owl.webp",         from: "shop", price: 3 },
+  fish:        { name: "Серебряная рыбка",   icon: "assets/toys/fish.webp",        from: "shop", price: 2 },
+  fox:         { name: "Лисичка",            icon: "assets/toys/fox.webp",         from: "shop", price: 3 },
+  lantern:     { name: "Фонарик",            icon: "assets/toys/lantern.webp",     from: "shop", price: 2 },
+  snowman:     { name: "Снеговик",           icon: "assets/toys/snowman.webp",     from: "factory" },
+  gear:        { name: "Латунная шестерёнка",icon: "assets/toys/gear.webp",        from: "factory" },
+  crystal:     { name: "Ледяной кристалл",   icon: "assets/toys/crystal.webp",     from: "factory" },
+  snowflake:   { name: "Снежинка Вьюги",     icon: "assets/toys/snowflake.webp",   from: "vyuga" },
+};
+
+function giveToys(g, ids) {
+  ids.forEach(id => { if (!g.s.toys.includes(id)) g.s.toys.push(id); });
+}
+
+/* Лавка Лиса */
+function foxTalk(g) {
+  if (!g.s.flags.tickFixed) {
+    g.say([{ who: "fox", text: "О, покупатель! В такую-то ночь. Лавка пока закрыта — Вьюга перепутала мне весь товар." }]);
+    return;
+  }
+  if (!g.s.flags.foxMet) {
+    g.s.flags.foxMet = true;
+    g.say([
+      { who: "fox", text: "О, экспедиция! Наслышан, наслышан. Вьюга перепутала мне весь товар, но кое-что я уже разобрал." },
+      { who: "fox", text: "Редкие игрушки для главной ёлки. Таких больше нигде не найдёте. Принимаю только золотые монеты — и только честные." },
+      { who: "fox", text: "Дорого? В Кальрадии за такие деньги дали бы трёх коров. Но мы, к счастью, не в Кальрадии." },
+    ], () => g.openShop());
+    return;
+  }
+  g.openShop();
+}
+
+/* Пасхалки */
+const EGGS = ["egg_elden", "egg_rust", "egg_poe", "egg_kenshi", "egg_kcd", "egg_gothic"];
+function checkEggs(g) { if (EGGS.every(k => g.s.flags[k])) g.unlockAch("insider"); }
+
+function eldenMsg(g, text, rating, egg) {
+  const k = "rated_" + text.length;
+  const n = rating + (g.s.flags[k] ? 1 : 0);
+  if (egg) { g.s.flags.egg_elden = true; checkEggs(g); }
+  const lines = [{ who: null, text: `Кто-то вывел на снегу светящимися буквами: «${text}». Ниже приписка: «Оценили: ${n}».` }];
+  if (!g.s.flags[k]) lines.push({ who: null, text: "Оценить надпись?", choices: [
+    { text: "«Хорошо»", then: g => { g.s.flags[k] = true; g.say([{ who: null, text: "Где-то в другом мире у чьего-то автора надписи восстановилось немного здоровья." }]); } },
+    { text: "«Плохо»", then: g => g.say([{ who: "tick", text: "Строго ты. Хотя справедливо." }]) },
+  ] });
+  g.say(lines);
+}
+
+function gothicGuard(g) {
+  if (g.s.flags.egg_gothic) {
+    g.say([{ who: null, text: "Из темноты ворчат: «Пароль ты уже называл. Не мешай, я сторожу»." }]);
+    return;
+  }
+  const wrong = t => ({ text: `«${t}»`, then: g => g.say([{ who: null, text: "«Неправильно. Проваливай, пока цел»." }, { who: "tick", text: "Кажется, там было что-то с «-андох»… Или «-антрох»? Ох." }]) });
+  g.say([
+    { who: null, text: "Из тёмного прохода доносится хриплый голос: «Стой! Кто идёт? Назови пароль!»", choices: [
+      wrong("Териантрох"),
+      wrong("Тетриданох"),
+      { text: "«Тетриандох»", then: g => {
+        g.s.flags.egg_gothic = true; g.addRes("coin", 2); checkEggs(g);
+        g.say([{ who: null, text: "Долгая пауза. «…Проходи». Пауза ещё длиннее. «Хотя проходить тут некуда. Держи за труды»." }, { who: null, text: "Из темноты выкатываются две монеты." }]);
+      } },
+      { text: "«Я просто мимо проходил»", then: g => g.say([{ who: null, text: "«Вот и проходи»." }]) },
+    ] },
+  ]);
+}
+
+/* Секрет: все тайники и Фабрика */
+function checkPerfect(g) {
+  const p = g.s.picked;
+  if (g.s.flags.normandy && p.hollow && p.chest && p.passage && g.s.built.factory) g.unlockAch("perfect");
+}
+
+function onFactorySolved(g) {
+  g.s.built.factory = true;
+  giveToys(g, ["snowman", "gear", "crystal"]);
+  checkPerfect(g);
+  g.say([
+    { who: null, text: "Терминал вспыхивает золотом. Где-то в глубине фабрики оживает мотор, конвейеры трогаются, и по ним едут игрушки — первые за эту зиму." },
+    { who: "tick", text: "Фабрика работает! А с конвейера нам достались три особенные игрушки: снеговик, шестерёнка и ледяной кристалл. Повесим их на ёлку." },
+    { who: "tick", text: "Кстати, фабрика сделала ещё кое-что. Но это сюрприз для финала." },
+  ], () => g.go("village"));
+}
+
+/* ─────────────── Финал ─────────────── */
+
+function vyugaTalk(g) {
+  const choices = [
+    { text: "«Верни звезду. Она принадлежит деревне»", then: g => finale(g, "alone") },
+    { text: "«Пойдём с нами на праздник. Места хватит всем»", then: g => finale(g, "friend") },
+  ];
+  if (g.s.flags.readLetter) choices.push({ text: "«Я читал твои письма. Мы тебя зовём»", then: g => finale(g, "letters") });
+  g.say([
+    { who: "vyuga", text: "Вы пришли за звездой." },
+    { who: "vyuga", text: "Каждый год вы зажигаете её — и каждый год я смотрю на ваш праздник отсюда. Одна." },
+    { who: "vyuga", text: "В этом году я решила: если праздника не будет у меня, его не будет ни у кого." },
+    { who: "tick", text: "(шёпотом) Тут важно не ошибиться. Хотя… ошибиться тут, пожалуй, невозможно. Просто по-разному." },
+    { who: "vyuga", text: "Ну? Что скажешь?", choices },
+  ]);
+}
+
+const ENDINGS = {
+  alone: {
+    reply: [
+      { who: "vyuga", text: "Забирайте. Мне она всё равно не светит." },
+      { who: null, text: "Вьюга разжимает ладони, звезда падает в снег, а вихрь уносится за дальние горы. Над вершиной становится тихо и ясно." },
+    ],
+    village: [
+      { who: null, text: "Звезда снова на макушке, ёлка вспыхивает тысячей огней. Ночь над Огоньком тихая и ясная — ни снежинки." },
+      { who: "tick", text: "Красиво. Только… слишком тихо, тебе не кажется? Ладно. Осталось главное — украсить ёлку!" },
+    ],
+    final: "Деревня встретила Новый год под ясным небом. Говорят, где-то далеко, за горами, всю ночь мела одинокая метель.",
+  },
+  friend: {
+    reply: [
+      { who: "vyuga", text: "Со мной? Я же… метель. Я всё замету." },
+      { who: "tick", text: "А я механическая сова. В нашей деревне все немного странные. Пойдём." },
+      { who: "vyuga", text: "…Хорошо. Только понесите её сами. У меня дрожат руки." },
+    ],
+    village: [
+      { who: null, text: "Звезда снова на макушке, ёлка вспыхивает тысячей огней. Над площадью кружит Вьюга — тихо, бережно, ровно настолько, чтобы снег искрился." },
+      { who: "vyuga", text: "Вот, держите. Это всё, что я умею делать красиво." },
+      { who: "tick", text: "Снежинка Вьюги! Она не тает. Осталось главное — украсить ёлку!" },
+    ],
+    final: "Деревня встретила Новый год под самым мягким снегопадом в своей истории. Вьюга осталась до утра — и, кажется, впервые за много лет не была одна.",
+  },
+  letters: {
+    reply: [
+      { who: "vyuga", text: "Ты… их прочитал? Их же никто никогда не читал." },
+      { who: "vyuga", text: "Я писала каждую зиму. И каждую зиму они терялись где-то в лесу." },
+      { who: "tick", text: "Заяц их не терял. Он просто не знал, кому их отдать. Теперь знает." },
+      { who: "vyuga", text: "Тогда… позвольте мне самой вернуть звезду." },
+    ],
+    village: [
+      { who: null, text: "Вьюга опускается над площадью и сама водружает звезду на макушку. Ёлка вспыхивает тысячей огней, а с неба идёт тихий искрящийся снег." },
+      { who: "hare", text: "Это вы писали мне письма? То есть… не мне. Всем. Добро пожаловать в Огонёк!" },
+      { who: "vyuga", text: "Возьмите. Это всё, что я умею делать красиво." },
+      { who: "tick", text: "Снежинка Вьюги! Она не тает. Осталось главное — украсить ёлку!" },
+    ],
+    final: "Вьюга встретила Новый год на главной площади — среди тех, кому столько лет писала письма. Заяц обещал отвечать на каждое.",
+  },
+};
+
+function finale(g, kind) {
+  g.s.ending = kind;
+  g.music("finale");
+  if (kind !== "alone") { g.unlockAch("friend"); giveToys(g, ["snowflake"]); }
+  if (kind === "alone") g.s.flags.noSnow = true;
+  giveToys(g, ["ball_red", "ball_teal", "bell", "icicle", "gingerbread", "glass_house", "pinecone"]);
+  if (g.s.flags.hareToy) giveToys(g, ["hare"]);
+  if (g.hasItem("starmap")) {} // карта остаётся на память
+  g.say(ENDINGS[kind].reply, () => {
+    g.s.built.tree = true;
+    g.justBuilt = "tree";
+    g.go("village");
+    g.fireworks(14000);
+    setTimeout(() => g.say(ENDINGS[kind].village, () => g.openDecorate()), 1600);
+  });
+}
+
+/* ─────────────── Живая деревня и Тик-напарник ─────────────── */
+
+/* Фонари на площади (координаты головы фонаря на фоне деревни). Загораются по одному за каждое здание. */
+const VILLAGE_LAMPS = [[43.6, 41.5], [19.5, 62.5], [82.1, 60], [38.6, 71]];
+
+/* Дым из труб починенных домов: точка трубы в долях размера спрайта */
+const CHIMNEYS = { snowman: [0.66, 0.11], workshop: [0.66, 0.16], factory: [0.25, 0.23] };
+
+/* Реплики Тика при первом входе в зону */
+const SCENE_INTRO = {
+  forest:  "Заснеженный лес. Тихо… Даже слишком. Кристаллы где-то здесь — смотри внимательно.",
+  lake:    "Озеро! Лёд крепкий — проверено коньками Пломбира. Чую запах машинного масла.",
+  cave:    "Бр-р. Держи фонарь повыше. И не кричи — тут, говорят, живёт Эхо. Очень разговорчивое.",
+  factory: "Фабрика игрушек… Тут пахнет стружкой и тайнами. Главный терминал — в центре.",
+  peak:    "Вершина. Отсюда видно всю деревню. И её тоже видно — Вьюгу. Подойдём?",
+};
+
+/* Реплики, когда в деревне зажигается новый фонарь */
+const LAMP_LINES = [
+  "Смотри, на площади зажёгся первый фонарь! Деревня просыпается.",
+  "Ещё один фонарь! В Огоньке становится светлее.",
+  "Три фонаря! Слышишь? Кто-то уже напевает новогоднюю песню.",
+  "Все фонари горят. Осталась только ёлка.",
+];
+
+const ENDING_NAMES = { alone: "Ясное небо", friend: "Снегопад", letters: "Письма с вершины" };
+
+/* ─────────────── Звук ─────────────── */
+/* gain — выравнивание громкости треков до −14 LUFS (измерено ffmpeg ebur128) */
+const MUSIC = {
+  title:         { src: "assets/music/title.mp3",         gain: 1.00 },
+  village:       { src: "assets/music/village.mp3",       gain: 1.00 },
+  village_happy: { src: "assets/music/village_happy.mp3", gain: 1.00 },
+  forest:        { src: "assets/music/forest.mp3",        gain: 1.00 },
+  lake:          { src: "assets/music/lake.mp3",          gain: 1.00 },
+  cave:          { src: "assets/music/cave.mp3",          gain: 1.00 },
+  factory:       { src: "assets/music/factory.mp3",       gain: 1.00 },
+  peak:          { src: "assets/music/peak.mp3",          gain: 1.00 },
+  finale:        { src: "assets/music/finale.mp3",        gain: 1.00 },
+};
+const SFX_FILES = {
+  bell:      { src: "assets/sfx/bell.mp3",                gain: 1.00 },
+  wind:      { src: "assets/sfx/blizzard_wind.mp3",       gain: 0.30 },
+  drip:      { src: "assets/sfx/cave_water_drip.mp3",     gain: 0.90 },
+  fire:      { src: "assets/sfx/fireplace_crackling.mp3", gain: 0.45 },
+  fireworks: { src: "assets/sfx/fireworks.mp3",           gain: 0.60 },
+  gears:     { src: "assets/sfx/gears_turning.mp3",       gain: 0.35 },
+  ice:       { src: "assets/sfx/ice_crack.mp3",           gain: 0.45 },
+};

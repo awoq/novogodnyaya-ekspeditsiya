@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогодняя экспедиция</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Runic&family=Philosopher:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="scene"></div>
+
+    <div id="hud" class="hidden">
+      <div id="resources"></div>
+      <div id="hud-buttons">
+        <button id="btn-hint" class="hud-btn" title="Подсказка Тика"><img src="assets/chars/tick.webp" alt=""><span>Подсказка</span></button>
+        <button id="btn-map" class="hud-btn" title="Карта"><span class="glyph">✦</span><span>Карта</span></button>
+        <button id="btn-ach" class="hud-btn" title="Достижения"><span class="glyph">★</span><span>Достижения</span></button>
+        <button id="btn-sound" class="hud-btn" title="Звук вкл/выкл"><span class="glyph">🔊</span></button>
+        <button id="btn-menu" class="hud-btn" title="Меню"><span class="glyph">☰</span></button>
+      </div>
+    </div>
+
+    <div id="inventory" class="hidden"></div>
+    <div id="tick-pal" class="hidden" title="Тик — нажми, чтобы получить подсказку"><img src="assets/chars/tick_full.webp" alt=""></div>
+    <div id="tick-bubble" class="hidden"></div>
+    <div id="tooltip" class="hidden"></div>
+    <div id="toasts"></div>
+
+    <div id="dialogue" class="hidden">
+      <div class="dlg-portrait"><img id="dlg-img" alt=""></div>
+      <div class="dlg-body">
+        <div id="dlg-name"></div>
+        <div id="dlg-text"></div>
+        <div id="dlg-choices"></div>
+      </div>
+    </div>
+
+    <div id="modal" class="hidden"><div id="modal-box"></div></div>
+
+    <div id="title-screen">
+      <div class="title-inner">
+        <div class="title-kicker">Новогодняя</div>
+        <h1>Экспедиция</h1>
+        <div class="title-sub">Верните деревне Огонёк её праздник</div>
+        <div id="title-buttons"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
