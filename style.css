@@ -38,7 +38,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hotspot.npc::before { border-color: rgba(150, 235, 225, .95); background: radial-gradient(circle, rgba(220, 255, 250, .95) 0 14%, rgba(150, 235, 225, .25) 16%, rgba(15, 29, 46, .35) 60%); box-shadow: 0 0 16px rgba(110, 220, 205, .9), 0 0 0 2px rgba(15, 29, 46, .55); }
 .hotspot.locked::before { border-color: rgba(190, 200, 220, .8); background: radial-gradient(circle, rgba(220, 225, 240, .8) 0 12%, rgba(15, 29, 46, .45) 16%); box-shadow: 0 0 10px rgba(170, 180, 210, .6), 0 0 0 2px rgba(15, 29, 46, .55); animation-duration: 3.4s; }
 .hotspot:has(.hs-icon)::before { inset: 4px; background: rgba(15, 29, 46, .3); }
-.hotspot:hover::before { inset: 6px; }
+.hotspot:hover::before, .hotspot.hot::before { inset: 6px; }
+.hs-areas { position: absolute; inset: 0; pointer-events: none; }
+.hs-area { position: absolute; cursor: pointer; pointer-events: auto; border-radius: 24px; }
 @keyframes pulse { 0%, 100% { transform: scale(.85); opacity: .8; } 50% { transform: scale(1.08); opacity: 1; } }
 .hotspot .hs-icon { position: absolute; left: 50%; top: 50%; width: 64px; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
 
@@ -496,7 +498,7 @@ body.dragging-item, body.dragging-item * { cursor: grabbing !important; }
 /* Хардкор */
 body.hard #btn-hint { display: none; }
 body.hard .hotspot::before { opacity: 0; animation: none; transition: opacity .2s; }
-body.hard .hotspot:hover::before { opacity: .9; }
+body.hard .hotspot:hover::before, body.hard .hotspot.hot::before { opacity: .9; }
 body.hard .hotspot.msg::before { opacity: .85; animation: pulse 2.2s ease-in-out infinite; }
 .hc-tag { display: inline-block; margin-left: 14px; padding: 2px 12px; border-radius: 20px; border: 1px solid rgba(255, 120, 90, .7); color: #ffb39a; font: 600 18px "PT Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 18px; width: 1100px; }

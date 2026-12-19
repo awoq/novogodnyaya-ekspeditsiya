@@ -166,7 +166,7 @@ const SCENES = {
         click: g => g.say([{ who: "plombir", text: g.s.ending ? "Праздник как праздник. Шумно, светло… Ладно. Мне нравится. Только никому не говори." : "Я не скучаю. Я просто стою. Снеговики так отдыхают." }]),
       },
       {
-        id: "glint", x: 58, y: 80, label: "Что-то блестит в снегу",
+        id: "glint", x: 58, y: 80, area: [55, 76, 61, 84], label: "Что-то блестит в снегу",
         visible: g => !g.s.flags.tickFixed && !g.hasItem("tick_gear"),
         click: g => {
           g.giveItem("tick_gear");
@@ -178,7 +178,7 @@ const SCENES = {
         click: g => foxTalk(g),
       },
       {
-        id: "sleigh", x: 91, y: 58, label: "Старые сани",
+        id: "sleigh", x: 91, y: 58, area: [84, 51, 98, 68], label: "Старые сани",
         visible: g => g.s.flags.tickFixed,
         click: g => {
           if (g.s.flags.normandy) {
@@ -203,7 +203,7 @@ const SCENES = {
     bg: "assets/bg/forest.webp",
     hotspots: [
       {
-        id: "kenshi_note", x: 40, y: 66, label: "Записка на палке",
+        id: "kenshi_note", x: 40, y: 66, area: [36, 61, 44, 70], label: "Записка на палке",
         click: g => {
           g.s.flags.egg_kenshi = true; checkEggs(g);
           g.say([
@@ -213,7 +213,7 @@ const SCENES = {
         },
       },
       {
-        id: "ice", x: 24, y: 84, label: "Ледяная тропа",
+        id: "ice", x: 24, y: 84, area: [12, 78, 45, 98], label: "Ледяная тропа",
         visible: g => !g.s.flags.iceSolved,
         click: g => g.openIce(),
       },
@@ -241,7 +241,7 @@ const SCENES = {
         visible: g => !g.s.flags.tracksSolved, click: g => g.openLogic(),
       },
       {
-        id: "tracks", x: 55, y: 77, label: "Следы на снегу",
+        id: "tracks", x: 55, y: 77, area: [49, 69, 62, 83], label: "Следы на снегу",
         visible: g => !g.s.flags.tracksSolved,
         click: g => g.openLogic(),
       },
@@ -256,7 +256,7 @@ const SCENES = {
         click: g => { g.s.picked.line = true; g.giveItem("line"); },
       },
       {
-        id: "hollow", x: 81, y: 41, label: "Тёмное дупло", kind: "locked",
+        id: "hollow", x: 81, y: 41, area: [77, 33, 87, 60], label: "Тёмное дупло", kind: "locked",
         visible: g => !g.s.picked.hollow,
         click: g => {
           if (!g.hasItem("lantern")) {
@@ -303,14 +303,14 @@ const SCENES = {
         },
       },
       {
-        id: "machine", x: 25, y: 58, label: "Вмёрзший механизм",
+        id: "machine", x: 25, y: 58, area: [5, 32, 40, 82], label: "Вмёрзший механизм",
         click: g => {
           if (g.s.flags.gearsSolved) { g.say([{ who: "tick", text: "Механизм крутится и тихо поскрипывает. Звучит как музыка. Ну, почти." }]); return; }
           g.openGears();
         },
       },
       {
-        id: "sluice", x: 44.5, y: 32, label: "Терминал шлюза",
+        id: "sluice", x: 44.5, y: 32, area: [41, 26, 49, 39], label: "Терминал шлюза",
         click: g => {
           if (g.s.flags.sluiceOpen) { g.say([{ who: "tick", text: "Шлюз открыт, терминал мирно мигает. Мы его победили — по-хорошему или по-плохому." }]); return; }
           g.openTerminal();
@@ -350,21 +350,21 @@ const SCENES = {
     bg: "assets/bg/cave.webp",
     hotspots: [
       {
-        id: "mirrors", x: 58, y: 52, label: "Ледяные зеркала",
+        id: "mirrors", x: 58, y: 52, area: [42, 42, 74, 80], label: "Ледяные зеркала",
         click: g => {
           if (g.s.flags.mirrorsSolved) { g.say([{ who: "tick", text: "Луч фонаря всё ещё пляшет по зеркалам. Красиво — хоть открытку рисуй." }]); return; }
           g.openMirrors();
         },
       },
       {
-        id: "paintings", x: 12, y: 38, label: "Наскальная надпись",
+        id: "paintings", x: 12, y: 38, area: [2, 20, 22, 62], label: "Наскальная надпись",
         click: g => {
           if (g.s.flags.cipherSolved) { g.say([{ who: "tick", text: "«Звезда». Древние жители явно знали, чем закончится эта история." }]); return; }
           g.openAnswer(g.s.hard ? CIPHER_HARD : CIPHER);
         },
       },
       {
-        id: "passage", x: 88, y: 55, label: "Трещина в стене", icon: "assets/icons/starmap.webp",
+        id: "passage", x: 88, y: 55, area: [84, 40, 96, 74], label: "Трещина в стене", icon: "assets/icons/starmap.webp",
         visible: g => g.hasItem("starmap") && !g.s.picked.passage,
         click: g => {
           g.s.picked.passage = true;
@@ -379,11 +379,11 @@ const SCENES = {
         },
       },
       {
-        id: "guard", x: 40, y: 47, label: "Голос из темноты", kind: "npc",
+        id: "guard", x: 40, y: 47, area: [33, 38, 41, 56], label: "Голос из темноты", kind: "npc",
         click: g => gothicGuard(g),
       },
       {
-        id: "echo", x: 26, y: 30, label: "Гулкий тоннель", kind: "npc",
+        id: "echo", x: 26, y: 30, area: [22, 15, 32, 42], label: "Гулкий тоннель", kind: "npc",
         click: g => {
           if (g.s.flags.echoSolved) { g.say([{ who: null, text: "Из тоннеля доносится довольное: «…сибо… сибо…»" }]); return; }
           g.openAnswer(g.s.hard ? ECHO_HARD : ECHO);
@@ -400,7 +400,7 @@ const SCENES = {
         click: g => eldenMsg(g, "Впереди объятия", 2024),
       },
       {
-        id: "vyuga", x: 50, y: 30, label: "Вьюга", kind: "npc",
+        id: "vyuga", x: 50, y: 30, area: [36, 8, 62, 60], label: "Вьюга", kind: "npc",
         visible: g => !g.s.ending,
         click: g => vyugaTalk(g),
       },
@@ -412,7 +412,7 @@ const SCENES = {
     bg: "assets/bg/factory.webp",
     hotspots: [
       {
-        id: "factory_term", x: 51, y: 42, label: "Главный терминал",
+        id: "factory_term", x: 51, y: 42, area: [37, 29, 62, 80], label: "Главный терминал",
         click: g => {
           if (g.s.built.factory) { g.say([{ who: "tick", text: "Конвейеры гудят, игрушки едут. Фабрика снова работает." }]); return; }
           g.openFactoryHack();

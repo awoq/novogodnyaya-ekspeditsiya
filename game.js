@@ -422,6 +422,9 @@
     if (["village", "forest", "lake", "peak"].includes(G.s.scene)) stars(root);
     if (G.s.scene === "village") villageLife(root);
 
+    // Широкие зоны у точек: весь предмет на картинке кликабелен, а не только кружок
+    const areas = el("div", "hs-areas"); root.appendChild(areas);
+
     // Здания (сортируем по y, чтобы ближние перекрывали дальние)
     (sc.buildings || []).map(id => [id, BUILDINGS[id]]).sort((a, b) => a[1].y - b[1].y).forEach(([id, b]) => {
       const done = !!G.s.built[id];
@@ -456,6 +459,17 @@
       node.addEventListener("click", e => { e.stopPropagation(); clickHotspot(hs); });
       hover(node);
       root.appendChild(node);
+      if (hs.area && !hs.sprite) {
+        const [x0, y0, x1, y1] = hs.area, ring = node;
+        const ar = el("div", "hs-area");
+        ar.style.left = x0 + "%"; ar.style.top = y0 + "%"; ar.style.width = (x1 - x0) + "%"; ar.style.height = (y1 - y0) + "%";
+        ar.dataset.label = hs.label; ar.dataset.hsArea = hs.id;
+        ar.addEventListener("click", e => { e.stopPropagation(); clickHotspot(hs); });
+        ar.addEventListener("mouseenter", () => ring.classList.add("hot"));
+        ar.addEventListener("mouseleave", () => ring.classList.remove("hot"));
+        hover(ar);
+        areas.appendChild(ar);
+      }
     });
 
     // Тайные снежинки
@@ -500,7 +514,8 @@
     });
     node.addEventListener("mousemove", e => {
       const r = $("#stage").getBoundingClientRect(), k = r.width / 1920;
-      tip.style.left = (e.clientX - r.left) / k + "px"; tip.style.top = (e.clientY - r.top) / k + "px";
+      const w = tip.offsetWidth, x = (e.clientX - r.left) / k;
+      tip.style.left = Math.max(w / 2 + 12, Math.min(1920 - w / 2 - 12, x)) + "px"; tip.style.top = (e.clientY - r.top) / k + "px";
     });
     node.addEventListener("mouseleave", () => tip.classList.add("hidden"));
   }
@@ -620,8 +635,8 @@
   function dropTargets(item) {
     const out = [];
     const sc = SCENES[G.s.scene];
-    $("#scene").querySelectorAll("[data-hs]").forEach(n => {
-      const hs = sc.hotspots.find(h => h.id === n.dataset.hs);
+    $("#scene").querySelectorAll("[data-hs], [data-hs-area]").forEach(n => {
+      const hs = sc.hotspots.find(h => h.id === (n.dataset.hs || n.dataset.hsArea));
       if (hs && hs.use && hs.use[item]) out.push(n);
     });
     if (item === "key" && !G.s.built.factory) $("#scene").querySelectorAll('[data-building="factory"]').forEach(n => out.push(n));
@@ -667,8 +682,8 @@
         setTimeout(done, 260); return;
       }
       done();
-      if (over.dataset.hs) {
-        const hs = SCENES[G.s.scene].hotspots.find(h => h.id === over.dataset.hs);
+      if (over.dataset.hs || over.dataset.hsArea) {
+        const hs = SCENES[G.s.scene].hotspots.find(h => h.id === (over.dataset.hs || over.dataset.hsArea));
         if (hs) { G.selected = id; clickHotspot(hs); }
       } else if (over.dataset.building) {
         G.selected = id; clickBuilding(over.dataset.building);
