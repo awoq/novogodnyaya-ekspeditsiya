@@ -218,6 +218,7 @@ const SCENES = {
       {
         id: "hare", x: 12, y: 74, label: "Заяц-почтальон", sprite: { src: "assets/chars/hare_full.webp", h: 23 },
         click: g => hareTalk(g),
+        use: { letter: g => hareTalk(g) },
       },
       { id: "letter1", x: 33, y: 51, label: "Письмо", icon: "assets/icons/letter.webp",
         visible: g => g.s.flags.hareAsked && !g.s.picked.letter1, click: g => pickLetter(g, "letter1") },
@@ -480,12 +481,13 @@ function returnLetters(g) {
   g.takeItem("letter");
   g.s.flags.hareDone = true;
   g.s.flags.hareToy = true;
+  giveToys(g, ["hare"]);
   g.unlockAch("tactful");
   g.addRes("crystal", 1);
   g.queueVyuga("letters_kept");
   g.say([
     { who: "hare", text: "Редкая порядочность в наши метельные дни!" },
-    { who: "hare", text: "Держите кристалл — нашёл, пока искал письма. И вот, сам вырезал: игрушка на ёлку. Повесите в конце." },
+    { who: "hare", text: "Держите кристалл — нашёл, пока искал письма. И вот, сам вырезал: игрушка на ёлку. Повесите, когда ёлка засияет." },
   ]);
 }
 
