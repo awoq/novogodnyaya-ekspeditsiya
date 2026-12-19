@@ -39,6 +39,11 @@ const ITEMS = {
 
 /* Предметы, которые остаются в инвентаре навсегда (снаряжение). Их нельзя «потратить». */
 const GEAR_ITEMS = ["skates", "lantern", "starmap"];
+const GEAR_DESC = {
+  skates:  "Коньки — можно ходить по льду Замёрзшего озера",
+  lantern: "Фонарь — освещает Тёмную пещеру и тёмные дупла",
+  starmap: "Звёздная карта — ведёт на Вершину и показывает тайники",
+};
 
 const RECIPES = [
   { a: "stick", b: "line", result: "rod", text: "Палка + леска = удочка. Не шедевр, но рыба не придирчива." },
@@ -489,7 +494,7 @@ function getHint(g) {
   const s = g.s, f = s.flags;
   if (!f.tickFixed) {
     if (!g.hasItem("tick_gear")) return "Тик пока молчит. Осмотри снег на площади: там что-то блестит.";
-    return "Выбери шестерёнку в инвентаре внизу, а потом нажми на совёнка.";
+    return "Перетащи шестерёнку из инвентаря на совёнка. Или выбери её щелчком, а потом нажми на него.";
   }
   if (!s.built.snowman) {
     if (s.res.crystal >= 3) return "Три кристалла есть! Возвращайся в деревню и нажми на Домик снеговика.";
@@ -506,8 +511,8 @@ function getHint(g) {
     const left = [];
     if (!f.gearsSolved) left.push("вмёрзший механизм слева — поверни валы, чтобы вращение дошло до колеса");
     if (!f.walrusDone) {
-      if (g.hasItem("rod")) left.push("отдай удочку Моржу: выбери её и нажми на хижину");
-      else if (g.hasItem("stick") && g.hasItem("line")) left.push("Моржу нужна удочка: выбери палку и нажми на леску");
+      if (g.hasItem("rod")) left.push("отдай удочку Моржу: перетащи её на него");
+      else if (g.hasItem("stick") && g.hasItem("line")) left.push("Моржу нужна удочка: перетащи палку на леску в инвентаре");
       else left.push("Моржу нужна удочка — палка и леска лежат в лесу");
     }
     if (!f.sluiceOpen) {
@@ -532,7 +537,7 @@ function getHint(g) {
     if (!s.picked.chest) extra.push("тень подо льдом на озере");
     if (!s.picked.passage) extra.push("трещина в стене пещеры");
     if (g.hasItem("key_half_1") && g.hasItem("key_half_2")) extra.push("две половинки ключа — соедини их в инвентаре");
-    if (g.hasItem("key")) extra.push("ключ: выбери его и нажми на Фабрику игрушек");
+    if (g.hasItem("key")) extra.push("ключ: перетащи его на Фабрику игрушек");
     if (s.flags.factoryOpen && !s.built.factory) extra.push("Фабрика: взломай главный терминал");
     return "Путь на Вершину открыт — там ждёт Вьюга." + (extra.length ? " А по желанию: " + extra.join("; ") + "." : "");
   }

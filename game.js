@@ -168,6 +168,7 @@
   G.hasItem = id => G.s.inv.includes(id);
   G.giveItem = (id, opts = {}) => {
     if (!G.hasItem(id)) G.s.inv.push(id);
+    if (GEAR_ITEMS.includes(id)) G.newGear = id;
     if (!opts.silent) { toast(`Получено: <b>${ITEMS[id].name}</b>`, ITEMS[id].icon); sfx("pickup"); }
     renderInventory(); save();
   };
@@ -415,7 +416,7 @@
       const img = el("img"); img.src = done ? b.fixed : b.broken; img.alt = b.name; sp.appendChild(img);
       if (done) { sp.classList.add("lit"); smoke(sp, id); }
       if (id === "tree") treeDecor(sp, done, done);
-      sp.dataset.label = b.name;
+      sp.dataset.label = b.name; sp.dataset.building = id;
       if (G.justBuilt === id) { sp.classList.add("pop"); }
       sp.addEventListener("click", () => clickBuilding(id));
       hover(sp);
@@ -518,7 +519,7 @@
     }
     if (id === "factory") {
       if (G.s.flags.factoryOpen) { goTo("factory"); return; }
-      say([{ who: "tick", text: G.hasItem("key") ? "Ключ у нас! Выбери его в инвентаре и нажми на Фабрику." : "Фабрика игрушек. Двери в цепях, а на замке — две скважины. Ключ, видимо, разломан надвое — и половинки спрятаны где-то в округе." }]);
+      say([{ who: "tick", text: G.hasItem("key") ? "Ключ у нас! Перетащи его из инвентаря на Фабрику." : "Фабрика игрушек. Двери в цепях, а на замке — две скважины. Ключ, видимо, разломан надвое — и половинки спрятаны где-то в округе." }]);
       return;
     }
     openRepair(id);
@@ -537,15 +538,100 @@
 
   function renderInventory() {
     const box = $("#inventory"); box.innerHTML = "";
-    if (!G.s.inv.length) { box.appendChild(el("div", "inv-empty", "Инвентарь пуст")); return; }
-    G.s.inv.forEach(id => {
+    const usable = G.s.inv.filter(id => !GEAR_ITEMS.includes(id));
+    if (!usable.length) box.appendChild(el("div", "inv-empty", "Инвентарь пуст"));
+    usable.forEach(id => {
       const s = el("div", "slot" + (G.selected === id ? " selected" : ""));
-      s.dataset.label = ITEMS[id].name;
+      s.dataset.label = ITEMS[id].name; s.dataset.item = id;
       s.innerHTML = `<img src="${ITEMS[id].icon}" alt="">`;
-      s.addEventListener("click", () => clickItem(id));
+      s.addEventListener("click", () => { if (G.dragJustEnded) return; clickItem(id); });
+      s.addEventListener("pointerdown", e => startItemDrag(e, id, s));
       hover(s);
       box.appendChild(s);
     });
+    renderGear();
+  }
+
+  /* Снаряжение: отдельная полочка, предметы работают сами */
+  function renderGear() {
+    const box = $("#gear"); if (!box) return;
+    box.innerHTML = "";
+    const have = GEAR_ITEMS.filter(id => G.s.inv.includes(id));
+    box.classList.toggle("empty", !have.length);
+    if (have.length) box.appendChild(el("div", "gear-title", "Снаряжение"));
+    const row = el("div", "gear-row"); box.appendChild(row);
+    have.forEach(id => {
+      const g = el("div", "gear-slot" + (G.newGear === id ? " new" : ""));
+      g.dataset.label = GEAR_DESC[id] || ITEMS[id].name; g.dataset.gear = id;
+      g.innerHTML = `<img src="${ITEMS[id].icon}" alt="">`;
+      g.addEventListener("click", () => toast(GEAR_DESC[id] || ITEMS[id].name, ITEMS[id].icon));
+      hover(g);
+      row.appendChild(g);
+    });
+    G.newGear = null;
+  }
+
+  /* Перетаскивание предмета из инвентаря на цель (наряду с кликом) */
+  function dropTargets(item) {
+    const out = [];
+    const sc = SCENES[G.s.scene];
+    $("#scene").querySelectorAll("[data-hs]").forEach(n => {
+      const hs = sc.hotspots.find(h => h.id === n.dataset.hs);
+      if (hs && hs.use && hs.use[item]) out.push(n);
+    });
+    if (item === "key" && !G.s.built.factory) $("#scene").querySelectorAll('[data-building="factory"]').forEach(n => out.push(n));
+    $("#inventory").querySelectorAll(".slot[data-item]").forEach(n => {
+      const o = n.dataset.item;
+      if (o !== item && RECIPES.some(r => (r.a === item && r.b === o) || (r.a === o && r.b === item))) out.push(n);
+    });
+    return out;
+  }
+  function startItemDrag(e, id, slot) {
+    if (G.busy || e.button !== 0) return;
+    const sx = e.clientX, sy = e.clientY;
+    let ghost = null, targets = [], over = null;
+    const k = () => $("#stage").getBoundingClientRect().width / 1920;
+    const move = ev => {
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+        ghost = el("img", "drag-ghost"); ghost.src = ITEMS[id].icon;
+        ghost.style.width = 78 * k() + "px"; document.body.appendChild(ghost);
+        slot.classList.add("dragging"); document.body.classList.add("dragging-item");
+        targets = dropTargets(id); targets.forEach(n => n.classList.add("drop-ok"));
+        $("#tooltip").classList.add("hidden"); sfx("whoosh");
+      }
+      ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px";
+      ghost.style.visibility = "hidden";
+      const under = document.elementFromPoint(ev.clientX, ev.clientY);
+      ghost.style.visibility = "";
+      const t = under && under.closest("[data-hs], [data-building], .slot[data-item]");
+      if (over && over !== t) over.classList.remove("drop-hover");
+      over = t; if (over) over.classList.add("drop-hover");
+    };
+    const up = ev => {
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
+      if (!ghost) return;
+      G.dragJustEnded = true; setTimeout(() => { G.dragJustEnded = false; }, 60);
+      targets.forEach(n => n.classList.remove("drop-ok"));
+      if (over) over.classList.remove("drop-hover");
+      slot.classList.remove("dragging"); document.body.classList.remove("dragging-item");
+      const done = () => ghost.remove();
+      if (!over || over === slot) {
+        const r = slot.getBoundingClientRect();
+        ghost.classList.add("back"); ghost.style.left = r.left + r.width / 2 + "px"; ghost.style.top = r.top + r.height / 2 + "px";
+        setTimeout(done, 260); return;
+      }
+      done();
+      if (over.dataset.hs) {
+        const hs = SCENES[G.s.scene].hotspots.find(h => h.id === over.dataset.hs);
+        if (hs) { G.selected = id; clickHotspot(hs); }
+      } else if (over.dataset.building) {
+        G.selected = id; clickBuilding(over.dataset.building);
+      } else if (over.dataset.item) {
+        G.selected = id; clickItem(over.dataset.item);
+      }
+    };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
   }
 
   function select(id) {
@@ -1358,7 +1444,7 @@
   /* ───── Старт ───── */
   function showTitle() {
     $("#title-screen").classList.remove("hidden");
-    $("#hud").classList.add("hidden"); $("#inventory").classList.add("hidden");
+    $("#hud").classList.add("hidden"); $("#inventory").classList.add("hidden"); $("#gear").classList.add("hidden");
     stopFireworks(); renderTick();
     music("title"); ambient(null);
     const tb = $("#title-buttons"); tb.innerHTML = "";
@@ -1381,7 +1467,7 @@
 
   function enter() {
     $("#title-screen").classList.add("hidden");
-    $("#hud").classList.remove("hidden"); $("#inventory").classList.remove("hidden");
+    $("#hud").classList.remove("hidden"); $("#inventory").classList.remove("hidden"); $("#gear").classList.remove("hidden");
     renderScene(true); renderResources(); renderInventory();
     $("#btn-map").disabled = !G.s.flags.tickFixed;
     renderTick();
