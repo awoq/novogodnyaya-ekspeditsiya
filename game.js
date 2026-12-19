@@ -470,7 +470,7 @@
       root.appendChild(node);
     });
 
-    const t = el("div", "scene-title", sc.title); root.appendChild(t);
+    const t = el("div", "scene-title", sc.title); if (G.s.hard) t.appendChild(el("span", "hc-tag", "хардкор")); root.appendChild(t);
     if (!(G.s.flags.noSnow && G.s.scene === "village")) root.appendChild(snow());
     renderCodexBadge();
   }
@@ -920,15 +920,18 @@
     });
   }
 
+  const HARD = (normal, hard) => (G.s.hard ? hard : normal);
+
   /* Ледяная тропа */
   function openIce() {
-    const H = ICE_LEVEL.length, W = ICE_LEVEL[0].length, CELL = 96, GAP = 6, PAD = 14;
+    const LV = HARD(ICE_LEVEL, ICE_LEVEL_HARD), BEST = HARD(ICE_BEST, ICE_BEST_HARD);
+    const H = LV.length, W = LV[0].length, CELL = 96, GAP = 6, PAD = 14;
     let start, goal;
-    ICE_LEVEL.forEach((row, y) => [...row].forEach((c, x) => { if (c === "S") start = [x, y]; if (c === "C") goal = [x, y]; }));
+    LV.forEach((row, y) => [...row].forEach((c, x) => { if (c === "S") start = [x, y]; if (c === "C") goal = [x, y]; }));
     let pos = start.slice(), moves = 0, done = false;
-    const rock = (x, y) => ICE_LEVEL[y][x] === "#";
+    const rock = (x, y) => LV[y][x] === "#";
     let cells = "";
-    ICE_LEVEL.forEach((row, y) => [...row].forEach((c, x) => {
+    LV.forEach((row, y) => [...row].forEach((c, x) => {
       cells += `<div class="ice-cell${c === "#" ? " rock" : ""}">${c === "C" ? `<img src="${RESOURCES.crystal.icon}" alt="" id="ice-goal">` : ""}</div>`;
     }));
     const box = openModal(`<h2>Ледяная тропа</h2>
@@ -967,7 +970,7 @@
           G.s.flags.iceSolved = true;
           G.addRes("crystal", 1);
           G.refresh();
-          say([{ who: "tick", text: moves <= 10 ? `${moves} ходов — быстрее не бывает. Я впечатлён, а меня трудно впечатлить: я из латуни.` : `Есть кристалл! ${moves} ходов. Говорят, можно и за 10 — но кто считает.` }]);
+          say([{ who: "tick", text: moves <= BEST ? `${moves} ходов — быстрее не бывает. Я впечатлён, а меня трудно впечатлить: я из латуни.` : `Есть кристалл! ${moves} ходов. Говорят, можно и за ${BEST} — но кто считает.` }]);
         }, 450);
       }
     };
@@ -981,7 +984,7 @@
 
   /* Следы на снегу */
   function openLogic() {
-    const L = LOGIC;
+    const L = HARD(LOGIC, LOGIC_HARD);
     const st = L.statements.map(s => `<div class="statement suspect"><img src="${s.img}" alt=""><div><b>${s.who}</b><span>${s.text}</span></div></div>`).join("");
     const opts = L.statements.map(s => `<button class="choice suspect-btn" data-o="${s.who}"><img src="${s.img}" alt="">${s.who}</button>`).join("");
     const box = openModal(`<h2>${L.title}</h2><p class="lead">${L.lead}</p><div class="statements">${st}</div>
@@ -995,18 +998,13 @@
       G.s.flags.tracksSolved = true;
       G.unlockAch("detective");
       G.addRes("crystal", 1);
-      say([
-        { who: "squirrel", text: "(смущённо) Он так красиво блестел… Я хотела повесить его в дупле вместо ёлочной игрушки. Забирайте." },
-        { who: "hedgehog", text: "Я же говорил. Я всегда говорю правду. Это даже немного утомительно." },
-        { who: "magpie", text: "Ну ошиблась, с кем не бывает. Зато какая была версия!" },
-        { who: "tick", text: "Правду, выходит, говорил Ёж. Кто бы мог подумать." },
-      ]);
+      say(L.after);
     }));
   }
 
   /* Механизм на озере: поворот валов */
   function openGears() {
-    const L = GEAR_LEVEL, N = 1, E = 2, S = 4, W = 8;
+    const L = HARD(GEAR_LEVEL, GEAR_LEVEL_HARD), N = 1, E = 2, S = 4, W = 8;
     const BASE = { I: N | S, L: N | E, T: N | E | S };
     const rotm = (m, r) => { for (let i = 0; i < r; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
     const rots = L.tiles.map(t => t[1]);
@@ -1074,15 +1072,15 @@
   /* Терминал шлюза: ввод кода или взлом */
   function openTerminal() {
     let mode = "code", entry = "", secret = "", tries = 0, log = [];
-    const MAXT = 8;
+    const MAXT = HARD(HACK_TRIES, HACK_TRIES_HARD), CODE = HARD(SLUICE_CODE, SLUICE_CODE_HARD), SCR = HARD(SCRAPS, SCRAPS_HARD);
     const newSecret = () => {
       const d = [..."0123456789"]; let r = "";
       while (r.length < 3) { const k = d.splice(Math.floor(Math.random() * d.length), 1)[0]; r += k; }
-      if (r === SLUICE_CODE) return newSecret();
+      if (r === CODE) return newSecret();
       secret = r; tries = 0; log = [];
     };
     newSecret();
-    const clues = () => ["scrap1", "scrap2", "scrap3"].filter(k => G.s.picked[k]).flatMap(k => SCRAPS[k]);
+    const clues = () => ["scrap1", "scrap2", "scrap3"].filter(k => G.s.picked[k]).flatMap(k => SCR[k]);
     const box = openModal(`<div class="term">
       <div class="term-head">ШЛЮЗ ОГОНЁК-3 · ТЕРМИНАЛ УПРАВЛЕНИЯ</div>
       <div class="term-tabs"><button data-m="code" class="on">Ввести код</button><button data-m="hack">Взломать</button></div>
@@ -1119,7 +1117,7 @@
     const submit = () => {
       if (entry.length < 3) return;
       if (mode === "code") {
-        if (entry === SLUICE_CODE) { msg("ДОСТУП РАЗРЕШЁН", "good"); sfx("success"); win("code"); }
+        if (entry === CODE) { msg("ДОСТУП РАЗРЕШЁН", "good"); sfx("success"); win("code"); }
         else { msg("НЕВЕРНЫЙ КОД", "bad"); sfx("error"); entry = ""; disp.textContent = "_ _ _"; }
         return;
       }
@@ -1152,7 +1150,7 @@
 
   /* Ледяные зеркала */
   function openMirrors() {
-    const L = MIRROR_LEVEL, H = L.grid.length, W = L.grid[0].length, C = 104;
+    const L = HARD(MIRROR_LEVEL, MIRROR_LEVEL_HARD), H = L.grid.length, W = L.grid[0].length, C = 104;
     const mir = Object.assign({}, L.start);
     let target, solved = false;
     L.grid.forEach((row, y) => [...row].forEach((c, x) => { if (c === "T") target = [x, y]; }));
@@ -1236,7 +1234,7 @@
 
   /* Созвездие */
   function openConstellation() {
-    const C = CONSTELLATION, target = new Set(C.edges.map(([a, b]) => a < b ? `${a}-${b}` : `${b}-${a}`));
+    const C = HARD(CONSTELLATION, CONSTELLATION_HARD), target = new Set(C.edges.map(([a, b]) => a < b ? `${a}-${b}` : `${b}-${a}`));
     const edges = new Set(); let sel = null, solved = false;
     const box = openModal(`<h2>Телескоп</h2>
       <p class="lead">На старой карте нарисовано созвездие Путеводной Звезды. Найди его на небе — оно могло повернуться, небо ведь вращается — и соедини звёзды линиями: щёлкни по одной звезде, потом по другой. Щелчок по линии её стирает.</p>
@@ -1309,7 +1307,7 @@
 
   /* Фабрика: сложный взлом */
   function openFactoryHack() {
-    const D = 4, MAXT = 10;
+    const D = 4, MAXT = HARD(FACTORY_TRIES, FACTORY_TRIES_HARD);
     let secret = "", tries = 0, log = [], entry = "", done = false;
     const newSecret = () => { const d = [..."0123456789"]; secret = ""; while (secret.length < D) secret += d.splice(Math.floor(Math.random() * d.length), 1)[0]; tries = 0; log = []; };
     newSecret();
@@ -1490,13 +1488,14 @@
   function showEnding() {
     if (!G.s.finishedTime) G.s.finishedTime = G.s.time || 0;
     if (G.s.hints === 0) G.unlockAch("nohints");
+    if (G.s.hard) G.unlockAch("hardcore");
     checkPerfect(G);
     save();
     const E = ENDINGS[G.s.ending] || ENDINGS.friend;
     const got = ACHIEVEMENTS.filter(a => G.s.ach[a.id]).length;
     const factory = G.s.built.factory ? `<p class="end-text">А Фабрика игрушек в ту ночь сделала ещё одну вещь: маленькую механическую сову — для каждого, кто помогал деревне. Говорят, они до сих пор тикают.</p>` : "";
     const box = openModal(`<div class="ending">
-      <div class="title-kicker">Конец</div><h2>С Новым годом!</h2>
+      <div class="title-kicker">Конец${G.s.hard ? " · хардкор" : ""}</div><h2>С Новым годом!</h2>
       <p class="end-text">${E.final}</p>${factory}
       <div class="end-grid">
         <div><span>Время</span><b>${fmtTime(G.s.finishedTime)}</b></div>
@@ -1528,7 +1527,7 @@
       c.strokeStyle = "rgba(227,180,92,.6)"; c.lineWidth = 3; c.strokeRect(24, 24, W - 48, H - 48);
       const th = 330, tw = th * tick.width / tick.height; c.drawImage(tick, W - tw - 50, H - th - 46, tw, th);
       c.textAlign = "left"; c.fillStyle = "#e3b45c"; c.font = "400 30px Philosopher, Georgia, serif";
-      c.fillText("НОВОГОДНЯЯ ЭКСПЕДИЦИЯ", 70, 92);
+      c.fillText("НОВОГОДНЯЯ ЭКСПЕДИЦИЯ" + (G.s.hard ? " · ХАРДКОР" : ""), 70, 92);
       c.fillStyle = "#f4ead6"; c.font = "700 50px Philosopher, Georgia, serif"; c.fillText("Вот как ты встретил", 70, 150); c.fillText("Новый год", 70, 205);
       const rows = [["Время", fmtTime(G.s.finishedTime || G.s.time)], ["Концовка", ENDING_NAMES[G.s.ending] || "—"],
         ["Достижения", `${ACHIEVEMENTS.filter(a => G.s.ach[a.id]).length} из ${ACHIEVEMENTS.length}`], ["Тайники", `${secretsFound()} из 5`], ["Снежинки", `${G.s.flakes.length} из ${SNOWFLAKES.length}`], ["Подсказки Тика", String(G.s.hints)]];
@@ -1549,6 +1548,7 @@
   /* Подсказка */
   function hint() {
     if (G.busy) return;
+    if (G.s.hard) { say([{ who: G.s.flags.tickFixed ? "tick" : null, text: G.s.flags.tickFixed ? HARD_NO_HINT[Math.floor(Math.random() * HARD_NO_HINT.length)] : "В хардкоре подсказок нет. Осмотрись сам." }]); return; }
     G.s.hints++;
     const text = getHint(G);
     say([{ who: G.s.flags.tickFixed ? "tick" : null, text }]);
@@ -1569,16 +1569,32 @@
     }
     const n = el("button", saved ? "btn secondary" : "btn", "Новая игра");
     n.addEventListener("click", () => {
-      if (!saved) { G.s = fresh(); startNew(); return; }
+      if (!saved) { chooseMode(); return; }
       const b = openModal(`<h2>Начать новую игру?</h2><p class="lead">Сохранённый прогресс будет стёрт.</p>
         <div class="row"><button class="btn" id="t-yes">Начать заново</button><button class="btn secondary" id="t-no">Отмена</button></div>`);
       b.querySelector("#t-no").addEventListener("click", closeModal);
-      b.querySelector("#t-yes").addEventListener("click", () => { closeModal(); wipe(); G.s = fresh(); startNew(); });
+      b.querySelector("#t-yes").addEventListener("click", () => { closeModal(); chooseMode(); });
     });
     tb.appendChild(n);
   }
 
+  function chooseMode() {
+    const b = openModal(`<h2>Выбери экспедицию</h2>
+      <div class="modes">
+        <button class="mode-card" data-mode="normal"><div class="mode-name">Обычная</div>
+          <div class="mode-desc">Для первого знакомства с Огоньком. Тик подсказывает, если застрянешь, а всё важное подсвечено золотыми кругами.</div></button>
+        <button class="mode-card hard" data-mode="hard"><div class="mode-name">Хардкор</div>
+          <div class="mode-desc">Для второго прохождения. Подсказок нет, круги видны только под курсором, а у всех головоломок другие условия и ответы: замёрзший ручей, механизм, шлюз, зеркала, надпись, Эхо, звёзды, следы на снегу. Терминалы дают меньше попыток.</div>
+          <div class="mode-note">Сюжет, жители и шутки — те же.</div></button>
+      </div>`);
+    b.querySelectorAll(".mode-card").forEach(c => c.addEventListener("click", () => {
+      closeModal(); wipe(); G.s = fresh(); G.s.hard = c.dataset.mode === "hard"; startNew();
+    }));
+  }
+
   function enter() {
+    document.body.classList.toggle("hard", !!G.s.hard);
+    $("#tick-pal").title = G.s.hard ? "Тик" : "Тик — нажми, чтобы получить подсказку";
     $("#title-screen").classList.add("hidden");
     $("#hud").classList.remove("hidden"); $("#inventory").classList.remove("hidden"); $("#gear").classList.remove("hidden");
     renderScene(true); renderResources(); renderInventory();
