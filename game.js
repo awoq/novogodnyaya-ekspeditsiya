@@ -20,6 +20,7 @@
     toys: [],
     placed: [], garland: "multi",
     flakes: [],
+    codex: [], codexNew: [],
     ending: null,
     time: 0,
     finishedTime: null,
@@ -29,6 +30,7 @@
   const G = { s: fresh(), selected: null, busy: false };
 
   function save() {
+    checkCodex();
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(G.s)); } catch (e) { /* без сохранения тоже играется */ }
   }
   function load() {
@@ -36,7 +38,9 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      return Object.assign(fresh(), s);
+      const st = Object.assign(fresh(), s);
+      if (!Array.isArray(s.codex)) st.codexSync = true; // старое сохранение: открыть записи без всплывашек
+      return st;
     } catch (e) { return null; }
   }
   function wipe() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
@@ -468,6 +472,7 @@
 
     const t = el("div", "scene-title", sc.title); root.appendChild(t);
     if (!(G.s.flags.noSnow && G.s.scene === "village")) root.appendChild(snow());
+    renderCodexBadge();
   }
 
   function snow() {
@@ -751,7 +756,7 @@
   /* ───── Уведомления ───── */
   function toast(html, icon, cls) {
     const t = el("div", "toast" + (cls ? " " + cls : ""));
-    t.innerHTML = (icon ? `<img src="${icon}" alt="">` : cls === "ach" ? `<span style="font-size:34px;color:var(--gold)">★</span>` : "") + `<span>${html}</span>`;
+    t.innerHTML = (icon ? `<img src="${icon}" alt="">` : cls === "ach" ? `<span style="font-size:34px;color:var(--gold)">★</span>` : cls === "codex" ? `<span style="font-size:32px;color:var(--gold)">✎</span>` : "") + `<span>${html}</span>`;
     const box = $("#toasts");
     box.appendChild(t);
     while (box.children.length > 4) box.firstChild.remove();
@@ -794,16 +799,83 @@
     }));
   }
 
-  /* Достижения */
-  function openAch() {
-    if (G.busy) return;
+  /* Дневник экспедиции: записи Тика + достижения */
+  const codexText = e => (typeof e.text === "function" ? e.text(G) : e.text);
+  function checkCodex() {
+    if (!G.s || !G.s.codex) return;
+    const fresh = CODEX.filter(e => !G.s.codex.includes(e.id) && e.when(G));
+    if (!fresh.length) { if (G.s.codexSync) delete G.s.codexSync; return; }
+    fresh.forEach(e => { G.s.codex.push(e.id); G.s.codexNew.push(e.id); });
+    if (!G.s.codexSync) {
+      if (fresh.length === 1) toast(`Новая запись в дневнике: <b>${fresh[0].title}</b>`, null, "codex");
+      else toast(`Новые записи в дневнике: <b>${fresh.length}</b>`, null, "codex");
+    }
+    delete G.s.codexSync;
+    renderCodexBadge();
+  }
+  function renderCodexBadge() {
+    const b = $("#btn-codex"); if (!b) return;
+    b.classList.toggle("has-new", !!(G.s.codexNew && G.s.codexNew.length));
+  }
+  G.checkCodex = () => { checkCodex(); };
+
+  function codexThumb(e, cls) {
+    if (cls === "codex-pic" && (e.pic || e.pics)) return `<div class="${cls}">${(e.pics || [e.pic]).map(src => `<img src="${src}" alt="">`).join("")}</div>`;
+    if (e.img) return `<div class="${cls}${e.wide ? " wide" : ""}"><img src="${e.img}" alt=""></div>`;
+    return `<div class="${cls} glyph"><span>${e.glyph || "?"}</span></div>`;
+  }
+  function achHTML() {
     const got = ACHIEVEMENTS.filter(a => G.s.ach[a.id]).length;
     const items = ACHIEVEMENTS.map(a => {
       const has = !!G.s.ach[a.id];
       return `<div class="ach-item${has ? " got" : ""}"><div class="ach-star">★</div><div><div class="ach-name">${has ? a.name : "???"}</div><div class="ach-desc">${has ? a.desc : "Пока секрет"}</div></div></div>`;
     }).join("");
-    openModal(`<h2>Достижения · ${got} из ${ACHIEVEMENTS.length}</h2><p class="lead">Некоторые достижения взаимоисключающие — придётся выбирать.</p>${G.s.flakes.length ? `<p class="flake-count"><img src="${FLAKE_ICON}" alt="">Тайные снежинки: <b>${G.s.flakes.length} из ${SNOWFLAKES.length}</b></p>` : ""}<div class="ach-list">${items}</div>`);
+    return `<p class="lead codex-lead">Достижения: <b>${got} из ${ACHIEVEMENTS.length}</b>. Некоторые взаимоисключающие — придётся выбирать.</p>${G.s.flakes.length ? `<p class="flake-count"><img src="${FLAKE_ICON}" alt="">Тайные снежинки: <b>${G.s.flakes.length} из ${SNOWFLAKES.length}</b></p>` : ""}<div class="ach-list">${items}</div>`;
   }
+
+  function openCodex(tab) {
+    if (G.busy) return;
+    checkCodex();
+    const firstNew = G.s.codexNew.length ? CODEX.find(e => e.id === G.s.codexNew[G.s.codexNew.length - 1]) : null;
+    let cat = tab || (firstNew ? firstNew.cat : "folk"), sel = firstNew && firstNew.cat === cat ? firstNew.id : null;
+    const opened = CODEX.filter(e => G.s.codex.includes(e.id)).length;
+    const box = openModal(`<div class="codex">
+      <h2>Дневник экспедиции</h2>
+      <div class="codex-tabs"></div>
+      <div class="codex-body"></div></div>`);
+    box.classList.add("codex-box");
+    const tabs = box.querySelector(".codex-tabs"), body = box.querySelector(".codex-body");
+    const allTabs = CODEX_CATS.concat([{ id: "ach", name: "Достижения" }]);
+    function drawTabs() {
+      tabs.innerHTML = allTabs.map(t => {
+        const n = t.id === "ach" ? 0 : CODEX.filter(e => e.cat === t.id && G.s.codexNew.includes(e.id)).length;
+        return `<button class="codex-tab${t.id === cat ? " on" : ""}" data-tab="${t.id}">${t.name}${n ? `<i class="new-dot"></i>` : ""}</button>`;
+      }).join("") + `<span class="codex-count">Записей: ${opened} из ${CODEX.length}</span>`;
+      tabs.querySelectorAll(".codex-tab").forEach(b => b.addEventListener("click", () => { cat = b.dataset.tab; sel = null; draw(); }));
+    }
+    function draw() {
+      drawTabs();
+      if (cat === "ach") { body.className = "codex-body ach-mode"; body.innerHTML = achHTML(); return; }
+      body.className = "codex-body";
+      const list = CODEX.filter(e => e.cat === cat);
+      const open = list.filter(e => G.s.codex.includes(e.id));
+      if (!sel || !open.find(e => e.id === sel)) sel = open.length ? open[0].id : null;
+      if (sel) G.s.codexNew = G.s.codexNew.filter(id => id !== sel);
+      const items = list.map(e => {
+        const has = G.s.codex.includes(e.id);
+        if (!has) return `<div class="codex-item locked">${codexThumb({ glyph: "?" }, "codex-thumb")}<span>???</span></div>`;
+        return `<button class="codex-item${e.id === sel ? " on" : ""}" data-id="${e.id}">${codexThumb(e, "codex-thumb")}<span>${e.title}</span>${G.s.codexNew.includes(e.id) ? `<i class="new-dot"></i>` : ""}</button>`;
+      }).join("");
+      const e = sel && CODEX.find(x => x.id === sel);
+      const page = e ? `${codexThumb(e, "codex-pic")}<h3>${e.title}</h3>${codexText(e).split("\n\n").map(p => `<p>${p}</p>`).join("")}<div class="codex-sign">— Т.</div>`
+        : `<p class="codex-empty">Тут пока пусто. Тик записывает всё, что встречается в пути, — открывай новые места и знакомься с жителями.</p>`;
+      body.innerHTML = `<div class="codex-list">${items}</div><div class="codex-page">${page}</div>`;
+      body.querySelectorAll("button.codex-item").forEach(b => b.addEventListener("click", () => { sel = b.dataset.id; sfx("pickup"); draw(); }));
+      save(); renderCodexBadge();
+    }
+    draw();
+  }
+  function openAch() { openCodex("ach"); }
 
   /* Меню */
   function openMenu() {
@@ -1525,7 +1597,7 @@
   }
 
   $("#btn-map").addEventListener("click", openMap);
-  $("#btn-ach").addEventListener("click", openAch);
+  $("#btn-codex").addEventListener("click", () => openCodex());
   $("#btn-hint").addEventListener("click", hint);
   $("#tick-pal").addEventListener("click", () => { $("#tick-bubble").classList.add("hidden"); hint(); });
   $("#btn-menu").addEventListener("click", openMenu);

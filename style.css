@@ -451,3 +451,44 @@ body.dragging-item, body.dragging-item * { cursor: grabbing !important; }
 @keyframes flakeCatch { 0% { opacity: 1; transform: scale(1); } 30% { opacity: 1; transform: scale(1.8) rotate(60deg); } 100% { opacity: 0; transform: translateY(-90px) scale(.6) rotate(200deg); } }
 .flake-count { display: flex; align-items: center; gap: 10px; margin: -4px 0 14px; font-size: 24px; color: #cfe9ff; }
 .flake-count img { width: 30px; height: 30px; filter: drop-shadow(0 0 6px rgba(130, 195, 255, .8)); }
+
+/* Дневник экспедиции */
+#modal-box.codex-box { width: 1420px; padding: 30px 40px 34px; }
+.codex h2 { margin-bottom: 14px !important; }
+.codex-tabs { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; }
+.codex-tab { position: relative; padding: 8px 22px; border-radius: 30px; background: rgba(255,255,255,.06); border: 1px solid var(--panel-line); color: var(--ink-dim); font-size: 24px; cursor: pointer; }
+.codex-tab:hover { color: var(--ink); }
+.codex-tab.on { background: rgba(227,180,92,.16); border-color: var(--gold); color: var(--gold); }
+.codex-count { margin-left: auto; font-size: 22px; color: var(--ink-dim); }
+.codex-body { display: grid; grid-template-columns: 390px 1fr; gap: 26px; height: 650px; }
+.codex-body.ach-mode { display: block; height: auto; max-height: 690px; overflow-y: auto; }
+.codex-lead { margin-bottom: 14px !important; }
+.codex-lead b { color: var(--ink); }
+.codex-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 6px; }
+.codex-item { position: relative; display: flex; align-items: center; gap: 14px; padding: 7px 40px 7px 10px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid transparent; font: inherit; font-size: 24px; color: var(--ink); text-align: left; cursor: pointer; flex: none; }
+.codex-item:hover { background: rgba(255,255,255,.09); }
+.codex-item.on { border-color: var(--gold); background: rgba(227,180,92,.13); }
+.codex-item.locked { opacity: .42; cursor: default; }
+.codex-thumb { width: 58px; height: 58px; flex: none; border-radius: 50%; overflow: hidden; background: rgba(255,255,255,.08); display: grid; place-items: center; }
+.codex-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.codex-thumb.glyph span, .codex-pic.glyph span { color: var(--gold); line-height: 1; }
+.codex-thumb.glyph span { font-size: 28px; }
+.codex-page { overflow-y: auto; padding: 24px 32px 20px; border-radius: 18px; background: linear-gradient(180deg, rgba(244,234,214,.08), rgba(244,234,214,.03)); border: 1px solid rgba(244,234,214,.1); }
+.codex-pic { height: 250px; margin: 0 0 18px; padding-top: 14px; box-sizing: border-box; border-radius: 14px; overflow: hidden; background: radial-gradient(circle at 50% 75%, rgba(143,212,198,.18), rgba(255,255,255,.03)); display: flex; justify-content: center; align-items: flex-end; gap: 26px; }
+.codex-pic img { height: 100%; width: auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); }
+.codex-pic.wide { padding: 0; }
+.codex-pic.wide img { width: 100%; height: 100%; object-fit: cover; filter: none; }
+.codex-pic.glyph { align-items: center; padding: 0; }
+.codex-pic.glyph span { font-size: 120px; opacity: .85; text-shadow: 0 0 30px rgba(227,180,92,.5); }
+.codex-page h3 { margin: 0 0 12px; font: 700 36px "Philosopher", Georgia, serif; color: var(--gold); }
+.codex-page p { margin: 0 0 14px; font-size: 25px; line-height: 1.45; color: var(--ink); }
+.codex-sign { text-align: right; font: italic 26px "Philosopher", Georgia, serif; color: var(--ink-dim); }
+.codex-empty { font-size: 25px; color: var(--ink-dim); line-height: 1.45; }
+.new-dot { display: inline-block; width: 12px; height: 12px; margin-left: 8px; border-radius: 50%; background: #ff9f5a; box-shadow: 0 0 8px #ff9f5a; vertical-align: middle; }
+.codex-item .new-dot { position: absolute; right: 16px; top: 50%; margin: -6px 0 0; }
+.codex-tab .new-dot { position: absolute; top: 2px; right: 4px; margin: 0; }
+#btn-codex { position: relative; }
+#btn-codex.has-new::after { content: ""; position: absolute; top: 2px; right: 6px; width: 14px; height: 14px; border-radius: 50%; background: #ff9f5a; box-shadow: 0 0 10px #ff9f5a; animation: codexPing 1.6s ease-in-out infinite; }
+@keyframes codexPing { 50% { transform: scale(1.35); opacity: .7; } }
+.codex-body.ach-mode { height: 650px; }
+.codex-body.ach-mode .ach-list { grid-template-columns: repeat(3, 1fr); max-width: none; }
