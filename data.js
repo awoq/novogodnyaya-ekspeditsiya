@@ -167,7 +167,7 @@ const SCENES = {
         },
       },
       {
-        id: "stall", x: 19, y: 66, label: "Лавка Лиса", sprite: { src: "assets/chars/fox_full.webp", h: 19 },
+        id: "stall", x: 9, y: 70, label: "Лавка Лиса", sprite: { src: "assets/chars/fox_full.webp", h: 18 },
         click: g => foxTalk(g),
       },
       {
