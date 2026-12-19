@@ -97,6 +97,9 @@ const ZONES = [
   { id: "peak",    name: "Вершина",            img: "assets/bg/peak.webp",    need: g => g.hasItem("starmap"), lockNote: "Путь знают только звёзды — нужна звёздная карта" },
 ];
 
+/* Точки зон на нарисованной карте (в % от картинки) */
+const MAP_PINS = { village: [50, 80], forest: [15, 62], lake: [82, 58], cave: [28, 34], peak: [64, 18] };
+
 /* Ледяная тропа: S — старт, C — кристалл, # — сугроб. Решение за 10 ходов: URDRURULDR */
 const ICE_LEVEL = [
   "...#...",
@@ -144,6 +147,16 @@ const SCENES = {
         click: g => eldenMsg(g, "Впереди нечто потрясающее… отсутствует", 1347, true),
       },
       {
+        id: "master_npc", x: 67, y: 97, label: "Мастер", sprite: { src: "assets/chars/master_full.webp", h: 18 },
+        visible: g => !!g.s.built.workshop,
+        click: g => g.say([{ who: "master", text: g.s.ending ? "С праздником, экспедиция! Станки поют, игрушки едут. Лучший Новый год за много лет." : "Заглядывай, если что сломается. Кроме сердца — с этим к Тику, он у нас по тонкой механике." }]),
+      },
+      {
+        id: "plombir_npc", x: 31, y: 97, label: "Пломбир", sprite: { src: "assets/chars/plombir.webp", h: 15 },
+        visible: g => !!g.s.built.snowman,
+        click: g => g.say([{ who: "plombir", text: g.s.ending ? "Праздник как праздник. Шумно, светло… Ладно. Мне нравится. Только никому не говори." : "Я не скучаю. Я просто стою. Снеговики так отдыхают." }]),
+      },
+      {
         id: "glint", x: 58, y: 80, label: "Что-то блестит в снегу",
         visible: g => !g.s.flags.tickFixed && !g.hasItem("tick_gear"),
         click: g => {
@@ -152,7 +165,7 @@ const SCENES = {
         },
       },
       {
-        id: "stall", x: 9, y: 54, label: "Лавка Лиса", kind: "npc",
+        id: "stall", x: 19, y: 66, label: "Лавка Лиса", sprite: { src: "assets/chars/fox_full.webp", h: 19 },
         click: g => foxTalk(g),
       },
       {
@@ -196,7 +209,7 @@ const SCENES = {
         click: g => g.openIce(),
       },
       {
-        id: "hare", x: 12, y: 62, label: "Заяц-почтальон", kind: "npc",
+        id: "hare", x: 12, y: 74, label: "Заяц-почтальон", sprite: { src: "assets/chars/hare_full.webp", h: 23 },
         click: g => hareTalk(g),
       },
       { id: "letter1", x: 33, y: 51, label: "Письмо", icon: "assets/icons/letter.webp",
@@ -242,7 +255,7 @@ const SCENES = {
     bg: "assets/bg/lake.webp",
     hotspots: [
       {
-        id: "walrus", x: 84, y: 62, label: "Морж-рыбак", kind: "npc",
+        id: "walrus", x: 89, y: 88, label: "Морж-рыбак", sprite: { src: "assets/chars/walrus_full.webp", h: 24 },
         click: g => {
           if (g.s.flags.walrusDone) {
             g.say([{ who: "walrus", text: "Клюёт! Впервые за сорок лет клюёт под Новый год. Спасибо, экспедиция." }]);
@@ -436,6 +449,7 @@ function readLetter(g) {
   g.s.flags.readLetter = true;
   g.unlockAch("curious");
   g.addRes("crystal", 1);
+  g.queueVyuga("letters_read");
   g.say([
     { who: null, html: `<span class="letter">«Дорогие жители Огонька! Каждый год я смотрю на ваш праздник с вершины горы. Огни, музыка, смех… Может быть, в этом году вы позовёте и меня? — В.»</span>` },
     { who: "hare", text: "Это… это письма с вершины. Они приходят каждую зиму, а я так и не узнал, от кого." },
@@ -449,6 +463,7 @@ function returnLetters(g) {
   g.s.flags.hareToy = true;
   g.unlockAch("tactful");
   g.addRes("crystal", 1);
+  g.queueVyuga("letters_kept");
   g.say([
     { who: "hare", text: "Редкая порядочность в наши метельные дни!" },
     { who: "hare", text: "Держите кристалл — нашёл, пока искал письма. И вот, сам вырезал: игрушка на ёлку. Повесите в конце." },
@@ -529,7 +544,35 @@ const LOGIC = {
 };
 
 /* Что происходит после починки здания */
+/* Голос Вьюги в ключевые моменты (один раз каждый) */
+const VYUGA_MOMENTS = {
+  repair1: [
+    { who: "vyuga", text: "Чините? Чините. Я всё равно вернусь — к утру всё занесёт." },
+    { who: "tick", text: "Это… была она? Голос будто из-под снега." },
+  ],
+  letters_read: [
+    { who: "vyuga", text: "Прочитали, значит. Ну и что. Всё равно никто никогда не отвечает." },
+    { who: "tick", text: "Мне показалось, или ей… грустно?" },
+  ],
+  letters_kept: [
+    { who: "vyuga", text: "Даже не открыли. Как всегда." },
+    { who: "tick", text: "Мне показалось, или ей… грустно?" },
+  ],
+  cave: [
+    { who: "vyuga", text: "Темно? Привыкайте. У меня на вершине всегда так." },
+    { who: "tick", text: "Фонарь мигнул… Держись ко мне поближе. То есть это я к тебе. В общем, держимся вместе." },
+  ],
+  lake: [
+    { who: "vyuga", text: "Шлюз открыли. Лёд всё помнит. И я помню — каждый ваш праздник без меня." },
+  ],
+  starmap: [
+    { who: "vyuga", text: "Ищете дорогу ко мне? Не надо. Наверху холодно… и одиноко." },
+    { who: "tick", text: "Слышал? «Одиноко». Запомним это." },
+  ],
+};
+
 function onBuilt(g, id) {
+  if (Object.keys(g.s.built).filter(k => k !== "tree").length === 1) g.queueVyuga("repair1");
   if (id === "snowman") {
     g.giveItem("skates");
     g.say([
@@ -609,6 +652,7 @@ function onLakeReward(g, kind) {
     ]);
   } else {
     g.s.flags.sluiceOpen = true;
+    g.queueVyuga("lake");
     if (g.hasItem("code_scrap")) g.takeItem("code_scrap");
     g.addRes("gear", 1);
     g.say([
@@ -698,6 +742,7 @@ const CONSTELLATION = {
 function onConstellationSolved(g) {
   g.s.flags.constellation = true;
   g.giveItem("starmap");
+  g.queueVyuga("starmap");
   g.say([
     { who: null, text: "Пять звёзд вспыхивают одна за другой, и на пергаменте под телескопом проступает карта: тропа от деревни к самой вершине." },
     { who: "tick", text: "Путь на вершину открыт! А ещё карта светится в местах, где Вьюга что-то спрятала. Секреты, мой любимый жанр." },

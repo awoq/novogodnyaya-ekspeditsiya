@@ -192,6 +192,17 @@
   G.toast = (text, icon) => toast(text, icon);
   G.refresh = () => { renderScene(false); renderResources(); renderInventory(); save(); };
   G.say = (lines, done) => say(lines, done);
+  /* Вьюга: порыв метели по экрану + её реплика */
+  G.queueVyuga = key => { if (!G.s.flags["vy_" + key]) G.pendingVyuga = key; };
+  function vyugaMoment(key) {
+    if (G.s.flags["vy_" + key] || !VYUGA_MOMENTS[key]) return;
+    if (G.busy || !$("#modal").classList.contains("hidden")) { G.pendingVyuga = key; return; }
+    G.s.flags["vy_" + key] = true; save();
+    const gust = el("div", "gust" + (key === "cave" ? " dark" : "")); $("#stage").appendChild(gust);
+    sfxFile("wind", 2.2);
+    setTimeout(() => say(VYUGA_MOMENTS[key]), 1100);
+    setTimeout(() => gust.remove(), 3400);
+  }
   G.openIce = () => openIce();
   G.openLogic = () => openLogic();
   G.openGears = () => openGears();
@@ -207,11 +218,13 @@
   /* ───── Сцена ───── */
   function goTo(id) {
     G.s.scene = id;
+    $("#tick-bubble").classList.add("hidden");
     if (id === "lake") G.s.flags.lakeVisited = true;
     select(null);
     renderScene(true);
     save();
     updateAudio();
+    if (id === "cave" && !G.s.flags.vy_cave) setTimeout(() => { if (G.s.scene === "cave") vyugaMoment("cave"); }, 4200);
     if (!G.s.seen[id] && SCENE_INTRO[id]) { G.s.seen[id] = 1; setTimeout(() => { if (G.s.scene === id) tickSay(SCENE_INTRO[id]); }, 900); save(); }
     else if (id === "village") lampNews();
   }
@@ -415,7 +428,7 @@
       if (hs.visible && !hs.visible(G)) return;
       let node;
       if (hs.sprite) {
-        node = el("div", "sprite" + (hs.sprite.dim ? " dim" : ""));
+        node = el("div", "sprite" + (hs.sprite.dim ? " dim" : " alive"));
         node.style.left = hs.x + "%"; node.style.top = hs.y + "%"; node.style.height = hs.sprite.h + "%";
         const img = el("img"); img.src = hs.sprite.src; img.alt = ""; node.appendChild(img);
       } else {
@@ -569,6 +582,7 @@
         document.body.classList.remove("busy");
         G.refresh();
         done && done();
+        if (!G.busy && G.pendingVyuga && $("#modal").classList.contains("hidden")) { const k = G.pendingVyuga; G.pendingVyuga = null; setTimeout(() => vyugaMoment(k), 700); }
         return;
       }
       const ln = queue.shift();
@@ -640,19 +654,17 @@
   /* Карта */
   function openMap() {
     if (G.busy) return;
-    const cards = ZONES.map(z => {
-      const open = !z.need || z.need(G);
-      const cur = z.id === G.s.scene;
+    const pins = ZONES.map(z => {
+      const open = !z.need || z.need(G), cur = z.id === G.s.scene, p = MAP_PINS[z.id];
       const note = cur ? "Вы здесь" : open ? "Отправиться" : z.lockNote;
-      return `<button class="zone${open ? "" : " locked"}${cur ? " current" : ""}" data-zone="${z.id}" ${open ? "" : "disabled"}>
-        <img src="${z.img}" alt=""><div class="zone-name">${z.name}</div><div class="zone-note">${note}</div></button>`;
+      return `<button class="pin${open ? "" : " locked"}${cur ? " current" : ""}" data-zone="${z.id}" ${open && !cur ? "" : "disabled"} style="left:${p[0]}%;top:${p[1]}%">
+        <span class="pin-dot">${open ? "" : "🔒"}</span><span class="pin-label"><b>${z.name}</b><i>${note}</i></span></button>`;
     }).join("");
-    const box = openModal(`<h2>Карта окрестностей</h2><p class="lead">${G.s.ending ? "Новость дня: Деревня Огонёк провозгласила независимость от Вьюги. Соседи признали её с радостью." : "Новые места открываются, когда у вас появляется нужное снаряжение."}</p><div class="map-grid">${cards}</div>`);
-    box.querySelectorAll(".zone:not(.locked)").forEach(b => b.addEventListener("click", () => {
-      const id = b.dataset.zone;
-      closeModal();
-      if (id === G.s.scene) return;
-      goTo(id);
+    const lead = G.s.ending ? "Новость дня: Деревня Огонёк провозгласила независимость от Вьюги. Соседи признали её с радостью." : "Новые места открываются, когда у вас появляется нужное снаряжение.";
+    const box = openModal(`<h2>Карта окрестностей</h2><p class="lead">${lead}</p><div class="map-art"><img src="assets/bg/map.webp" alt="">${pins}</div>`);
+    box.classList.add("wide");
+    box.querySelectorAll(".pin:not(.locked):not(.current)").forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.zone; closeModal(); goTo(id);
     }));
   }
 
@@ -1402,7 +1414,7 @@
     Object.values(SCENES).forEach(sc => { add(sc.bg); (sc.hotspots || []).forEach(h => { add(h.icon); if (h.sprite) add(h.sprite.src); }); });
     Object.values(BUILDINGS).forEach(b => { add(b.broken); add(b.fixed); add(b.star); });
     [SPEAKERS, ITEMS, RESOURCES, TOYS].forEach(o => Object.values(o).forEach(v => { add(v.img); add(v.icon); }));
-    ZONES.forEach(z => add(z.img)); add("assets/chars/tick_full.webp");
+    ZONES.forEach(z => add(z.img)); add("assets/chars/tick_full.webp"); add("assets/bg/map.webp");
     const list = [...urls], tb = $("#title-buttons");
     tb.innerHTML = `<div class="loading"><div class="load-bar"><i id="load-fill"></i></div><div class="load-text" id="load-text">Собираем экспедицию…</div></div>`;
     let done = 0;

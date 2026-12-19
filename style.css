@@ -372,3 +372,38 @@ body.busy #tick-pal { pointer-events: none; }
 .load-bar { height: 12px; border-radius: 8px; background: rgba(255,255,255,.12); overflow: hidden; border: 1px solid var(--panel-line); }
 .load-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b8862f, #e3b45c, #fff0c4); transition: width .2s; }
 .load-text { margin-top: 14px; font-size: 24px; color: var(--ink-dim); text-align: center; }
+
+/* Порыв Вьюги */
+.gust { position: absolute; inset: 0; z-index: 28; pointer-events: none; overflow: hidden; animation: gustFade 3.4s ease-in-out forwards;
+  background: linear-gradient(90deg, rgba(215,230,250,.10), rgba(225,238,255,.42) 45%, rgba(215,230,250,.15)); }
+.gust::before, .gust::after { content: ""; position: absolute; inset: -30% -80%;
+  background-image: radial-gradient(5px 5px at 20px 30px, #fff 40%, transparent 60%), radial-gradient(7px 7px at 90px 130px, rgba(255,255,255,.95) 40%, transparent 60%),
+    radial-gradient(4px 4px at 160px 70px, #fff 40%, transparent 60%), radial-gradient(6px 6px at 220px 180px, #fff 40%, transparent 60%),
+    linear-gradient(172deg, transparent 46%, rgba(235,245,255,.55) 50%, transparent 54%);
+  background-size: 260px 220px, 260px 220px, 260px 220px, 260px 220px, 700px 160px; animation: gustMove .9s linear infinite; }
+.gust::after { background-size: 180px 150px, 180px 150px, 180px 150px, 180px 150px, 1100px 220px; animation-duration: .55s; opacity: .85; }
+.gust.dark { animation: gustFade 3.4s ease-in-out forwards, lampOut 3.4s steps(1) forwards; }
+@keyframes gustMove { from { transform: translateX(0) translateY(0); } to { transform: translateX(-260px) translateY(44px); } }
+@keyframes gustFade { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes lampOut { 0% { background-color: rgba(4,8,14,0); } 25% { background-color: rgba(4,8,14,.75); } 32% { background-color: rgba(4,8,14,.2); } 38% { background-color: rgba(4,8,14,.85); } 60% { background-color: rgba(4,8,14,.35); } 100% { background-color: rgba(4,8,14,0); } }
+
+/* Живые персонажи */
+.sprite.alive img { transform-origin: 50% 100%; animation: breathe 3.8s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.018); } }
+/* Нарисованная карта */
+.map-art { position: relative; width: 1440px; height: 810px; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.map-art > img { width: 100%; height: 100%; display: block; }
+.pin { position: absolute; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; font: inherit; color: #f4ead6; }
+.pin-dot { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 22px;
+  background: radial-gradient(circle, #fff3c8 0 22%, #e3b45c 26% 48%, rgba(227,180,92,.25) 52%); box-shadow: 0 0 18px rgba(255,210,120,.9), 0 0 0 3px rgba(20,28,44,.6); transition: transform .2s; }
+.pin:hover .pin-dot { transform: scale(1.15); }
+.pin-label { margin-top: 6px; padding: 6px 14px; border-radius: 12px; background: rgba(14,22,36,.82); border: 1px solid rgba(227,180,92,.45); text-align: center; white-space: nowrap; }
+.pin-label b { display: block; font-family: Philosopher, Georgia, serif; font-size: 26px; color: #f4dca0; }
+.pin-label i { display: block; font-style: normal; font-size: 21px; color: #cbbfa8; }
+.pin.current .pin-dot { animation: pinPulse 1.6s ease-in-out infinite; }
+.pin.current { cursor: default; }
+@keyframes pinPulse { 0%, 100% { box-shadow: 0 0 12px rgba(255,210,120,.7), 0 0 0 3px rgba(20,28,44,.6); } 50% { box-shadow: 0 0 30px rgba(255,230,160,1), 0 0 0 6px rgba(255,220,140,.35); } }
+.pin.locked { cursor: not-allowed; }
+.pin.locked .pin-dot { background: radial-gradient(circle, rgba(60,70,90,.95) 0 50%, rgba(60,70,90,.3) 54%); box-shadow: 0 0 0 3px rgba(20,28,44,.6); filter: grayscale(1); }
+.pin.locked .pin-label b { color: #a9b0bd; }
+.pin.locked .pin-label i { color: #9aa3b2; white-space: normal; max-width: 300px; }
