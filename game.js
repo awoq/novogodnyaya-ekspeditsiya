@@ -489,6 +489,7 @@
 
   function clickHotspot(hs) {
     if (G.busy) return;
+    const sceneAtClick = G.s.scene;
     $("#tooltip").classList.add("hidden");
     if (G.selected) {
       const item = G.selected;
@@ -497,6 +498,8 @@
       return;
     }
     hs.click && hs.click(G);
+    // подобранный предмет должен сразу исчезнуть со сцены (если не открылся диалог — тот обновит сцену сам)
+    if (!G.busy && G.s.scene === sceneAtClick) renderScene();
   }
 
   function clickBuilding(id) {
