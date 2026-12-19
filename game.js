@@ -1341,8 +1341,8 @@
       box.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => {
         const id = b.dataset.buy, t = TOYS[id];
         if ((G.s.res.coin || 0) < t.price) return;
-        G.s.res.coin -= t.price; G.s.toys.push(id); renderResources("toys"); save(); sfx("coin");
-        toast(`Куплено: <b>${t.name}</b>`, t.icon);
+        G.s.res.coin -= t.price; G.s.toys.push(id); renderResources("toys"); save(); sfx("coin"); sfx("glass");
+        toast(`Куплено: <b>${t.name}</b> · −${t.price} <img src="${RESOURCES.coin.icon}" alt="" class="toast-coin">`, t.icon);
         render();
       }));
     };

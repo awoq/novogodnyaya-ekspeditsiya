@@ -461,7 +461,8 @@ function hareTalk(g) {
 function pickLetter(g, key) {
   g.s.picked[key] = true;
   const found = ["letter1", "letter2", "letter3"].filter(k => g.s.picked[k]).length;
-  if (found === 1) g.giveItem("letter", { silent: false });
+  if (found === 1) g.giveItem("letter", { silent: true });
+  g.sfx("pickup");
   g.toast(`Письмо ${found} из 3`, ITEMS.letter.icon);
   g.refresh();
 }
@@ -647,6 +648,7 @@ function pickScrap(g, key) {
   g.s.picked[key] = true;
   const n = ["scrap1", "scrap2", "scrap3"].filter(k => g.s.picked[k]).length;
   if (n === 1) g.giveItem("code_scrap", { silent: true });
+  g.toast(`Обрывок кода ${n} из 3`, ITEMS.code_scrap.icon); g.sfx("pickup");
   g.refresh();
   g.say([
     { who: null, html: `Обрывок ${n} из 3. Чьим-то аккуратным почерком:<span class="letter">${(g.s.hard ? SCRAPS_HARD : SCRAPS)[key].join("<br>")}</span>` },
