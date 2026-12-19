@@ -431,6 +431,7 @@
       const sp = el("div", "sprite");
       sp.style.left = b.x + "%"; sp.style.top = b.y + "%"; sp.style.height = b.h + "%";
       const img = el("img"); img.src = done ? b.fixed : b.broken; img.alt = b.name; sp.appendChild(img);
+      fixRatio(sp, done ? b.fixed : b.broken);
       if (done) { sp.classList.add("lit"); smoke(sp, id); }
       if (id === "tree") treeDecor(sp, done, done);
       sp.dataset.label = b.name; sp.dataset.building = id;
@@ -449,6 +450,7 @@
         node = el("div", "sprite" + (hs.sprite.dim ? " dim" : hs.sprite.still ? "" : " alive"));
         node.style.left = hs.x + "%"; node.style.top = hs.y + "%"; node.style.height = hs.sprite.h + "%";
         const img = el("img"); img.src = hs.sprite.src; img.alt = ""; node.appendChild(img);
+        fixRatio(node, hs.sprite.src);
       } else {
         node = el("div", "hotspot" + (hs.kind ? " " + hs.kind : ""));
         node.style.left = hs.x + "%"; node.style.top = hs.y + "%";
@@ -935,7 +937,7 @@
       const b2 = openModal(`<h2>Начать заново?</h2><p class="lead">Весь прогресс и достижения будут стёрты.</p>
         <div class="row"><button class="btn" id="m-yes">Да, начать заново</button><button class="btn secondary" id="m-no">Отмена</button></div>`);
       b2.querySelector("#m-no").addEventListener("click", closeModal);
-      b2.querySelector("#m-yes").addEventListener("click", () => { closeModal(); wipe(); G.s = fresh(); startNew(); });
+      b2.querySelector("#m-yes").addEventListener("click", () => { closeModal(); chooseMode(); });
     });
   }
 
@@ -1667,6 +1669,10 @@
   G.refresh = () => { _refresh(); $("#btn-map").disabled = !G.s.flags.tickFixed; renderTick(); if (G.s.scene === "village") lampNews(); };
 
   /* Предзагрузка: все картинки до старта, музыка — фоном */
+  // пропорции картинок: спрайт сразу получает свою ширину и не «съезжает», пока картинка декодируется
+  const IMG_SIZE = {};
+  const fixRatio = (node, src) => { if (IMG_SIZE[src]) node.style.aspectRatio = IMG_SIZE[src]; };
+
   function preload() {
     const urls = new Set();
     const add = u => { if (typeof u === "string" && /\.(webp|png|jpe?g)$/.test(u)) urls.add(u); };
@@ -1678,7 +1684,7 @@
     tb.innerHTML = `<div class="loading"><div class="load-bar"><i id="load-fill"></i></div><div class="load-text" id="load-text">Собираем экспедицию…</div></div>`;
     let done = 0;
     const step = () => { done++; const f = $("#load-fill"); if (f) f.style.width = Math.round(done / list.length * 100) + "%"; };
-    const one = u => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => { step(); (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(r); }; i.src = u; });
+    const one = u => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => { step(); if (i.naturalWidth) IMG_SIZE[u] = i.naturalWidth / i.naturalHeight; (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(r); }; i.src = u; });
     const timeout = new Promise(r => setTimeout(r, 20000));
     Promise.race([Promise.all(list.map(one)), timeout]).then(() => {
       showTitle();
