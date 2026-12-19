@@ -9,7 +9,9 @@ const SPEAKERS = {
   master:  { name: "Мастер",            img: "assets/chars/master.webp" },
   fox:     { name: "Лис",               img: "assets/chars/fox.webp" },
   vyuga:   { name: "Вьюга",             img: "assets/chars/vyuga.webp" },
-  squirrel:{ name: "Белка",             img: null },
+  squirrel:{ name: "Белка",             img: "assets/chars/squirrel.webp" },
+  magpie:  { name: "Сорока",            img: "assets/chars/magpie.webp" },
+  hedgehog:{ name: "Ёж",                img: "assets/chars/hedgehog.webp" },
   narrator:{ name: "",                  img: null },
 };
 
@@ -218,6 +220,18 @@ const SCENES = {
         visible: g => g.s.flags.hareAsked && !g.s.picked.letter2, click: g => pickLetter(g, "letter2") },
       { id: "letter3", x: 93, y: 73, label: "Письмо", icon: "assets/icons/letter.webp",
         visible: g => g.s.flags.hareAsked && !g.s.picked.letter3, click: g => pickLetter(g, "letter3") },
+      {
+        id: "sus_squirrel", x: 38, y: 85, label: "Белка", sprite: { src: "assets/chars/squirrel.webp", h: 13 },
+        visible: g => !g.s.flags.tracksSolved, click: g => g.openLogic(),
+      },
+      {
+        id: "sus_magpie", x: 55, y: 71, label: "Сорока", sprite: { src: "assets/chars/magpie.webp", h: 11 },
+        visible: g => !g.s.flags.tracksSolved, click: g => g.openLogic(),
+      },
+      {
+        id: "sus_hedgehog", x: 66, y: 87, label: "Ёж", sprite: { src: "assets/chars/hedgehog.webp", h: 11 },
+        visible: g => !g.s.flags.tracksSolved, click: g => g.openLogic(),
+      },
       {
         id: "tracks", x: 55, y: 77, label: "Следы на снегу",
         visible: g => !g.s.flags.tracksSolved,
@@ -530,9 +544,9 @@ const LOGIC = {
   title: "Следы на снегу",
   lead: "Здесь лежал кристалл — осталась только ямка в снегу и три цепочки следов: беличьи, сорочьи и ежиные. Все трое сидят неподалёку и уверяют, что они ни при чём.",
   statements: [
-    { who: "Белка",  text: "«Я кристалл не брала»." },
-    { who: "Сорока", text: "«Его взял Ёж»." },
-    { who: "Ёж",     text: "«Сорока врёт»." },
+    { who: "Белка",  img: "assets/chars/squirrel.webp", text: "«Я кристалл не брала»." },
+    { who: "Сорока", img: "assets/chars/magpie.webp",   text: "«Его взял Ёж»." },
+    { who: "Ёж",     img: "assets/chars/hedgehog.webp", text: "«Сорока врёт»." },
   ],
   rule: "Тик: «Я эту троицу знаю: правду из них сегодня говорит только один». Кто унёс кристалл?",
   options: ["Белка", "Сорока", "Ёж"],

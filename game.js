@@ -784,8 +784,8 @@
   /* Следы на снегу */
   function openLogic() {
     const L = LOGIC;
-    const st = L.statements.map(s => `<div class="statement"><b>${s.who}:</b> ${s.text}</div>`).join("");
-    const opts = L.options.map(o => `<button class="choice" data-o="${o}">${o}</button>`).join("");
+    const st = L.statements.map(s => `<div class="statement suspect"><img src="${s.img}" alt=""><div><b>${s.who}</b><span>${s.text}</span></div></div>`).join("");
+    const opts = L.statements.map(s => `<button class="choice suspect-btn" data-o="${s.who}"><img src="${s.img}" alt="">${s.who}</button>`).join("");
     const box = openModal(`<h2>${L.title}</h2><p class="lead">${L.lead}</p><div class="statements">${st}</div>
       <p style="font-size:24px;margin:0 0 18px">${L.rule}</p><div class="row" id="logic-opts">${opts}</div>
       <p id="logic-msg" style="font-size:22px;color:var(--ink-dim);min-height:34px;margin:18px 0 0"></p>`);
@@ -799,6 +799,8 @@
       G.addRes("crystal", 1);
       say([
         { who: "squirrel", text: "(смущённо) Он так красиво блестел… Я хотела повесить его в дупле вместо ёлочной игрушки. Забирайте." },
+        { who: "hedgehog", text: "Я же говорил. Я всегда говорю правду. Это даже немного утомительно." },
+        { who: "magpie", text: "Ну ошиблась, с кем не бывает. Зато какая была версия!" },
         { who: "tick", text: "Правду, выходит, говорил Ёж. Кто бы мог подумать." },
       ]);
     }));

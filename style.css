@@ -405,3 +405,12 @@ body.busy #tick-pal { pointer-events: none; }
 .pin.locked .pin-dot { background: radial-gradient(circle, rgba(60,70,90,.95) 0 50%, rgba(60,70,90,.3) 54%); box-shadow: 0 0 0 3px rgba(20,28,44,.6); filter: grayscale(1); }
 .pin.locked .pin-label b { color: #a9b0bd; }
 .pin.locked .pin-label i { color: #9aa3b2; white-space: normal; max-width: 300px; }
+
+/* Подозреваемые в загадке со следами */
+.statements:has(.suspect) { flex-direction: row; gap: 16px; }
+.statement.suspect { flex: 1; display: flex; align-items: center; gap: 16px; padding: 12px 16px; }
+.statement.suspect img { height: 150px; width: 110px; object-fit: contain; flex: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+.statement.suspect b { display: block; font-family: Philosopher, Georgia, serif; font-size: 28px; margin-bottom: 4px; }
+.statement.suspect span { font-size: 25px; }
+.choice.suspect-btn { display: inline-flex; align-items: center; gap: 10px; padding-left: 12px; }
+.choice.suspect-btn img { height: 44px; width: 44px; object-fit: contain; }
