@@ -446,13 +446,21 @@
       if (hs.visible && !hs.visible(G)) return;
       let node;
       if (hs.sprite) {
-        node = el("div", "sprite" + (hs.sprite.dim ? " dim" : " alive"));
+        node = el("div", "sprite" + (hs.sprite.dim ? " dim" : hs.sprite.still ? "" : " alive"));
         node.style.left = hs.x + "%"; node.style.top = hs.y + "%"; node.style.height = hs.sprite.h + "%";
         const img = el("img"); img.src = hs.sprite.src; img.alt = ""; node.appendChild(img);
       } else {
         node = el("div", "hotspot" + (hs.kind ? " " + hs.kind : ""));
         node.style.left = hs.x + "%"; node.style.top = hs.y + "%";
         if (hs.icon) { const ic = el("img", "hs-icon"); ic.src = hs.icon; ic.alt = ""; node.appendChild(ic); }
+      }
+      if (hs.deco) {
+        const d = el("div", "deco deco-" + hs.deco);
+        d.style.left = hs.x + "%"; d.style.top = hs.y + "%";
+        if (hs.deco === "msg") d.innerHTML = `<span>${hs.msgText}</span>`;
+        if (hs.deco === "eyes") d.innerHTML = `<i class="eye l"></i><i class="eye r"></i>`;
+        if (hs.deco === "tracks") d.innerHTML = tracksSVG();
+        root.appendChild(d);
       }
       if (hs.glint) {
         const fx = el("div", "glint-fx");
@@ -510,6 +518,18 @@
       box.appendChild(f);
     }
     return box;
+  }
+
+  function tracksSVG() {
+    // три цепочки следов сходятся к ямке, где лежал кристалл: беличьи, сорочьи и ежиные
+    const pr = [];
+    const squirrel = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="-4" cy="0" rx="3.2" ry="4.5"/><ellipse cx="4" cy="0" rx="3.2" ry="4.5"/><ellipse cx="-5" cy="11" rx="2.2" ry="2.6"/><ellipse cx="5" cy="11" rx="2.2" ry="2.6"/></g>`;
+    const bird = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 6 L0 -2 M0 -2 L-5 -8 M0 -2 L0 -10 M0 -2 L5 -8" /></g>`;
+    const hog = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="0" cy="0" rx="3.6" ry="4.4"/><circle cx="-3" cy="-6" r="1.3"/><circle cx="0" cy="-7" r="1.3"/><circle cx="3" cy="-6" r="1.3"/></g>`;
+    for (let i = 0; i < 4; i++) pr.push(squirrel(-104 + i * 24, -22 + i * 4, 75));
+    for (let i = 0; i < 4; i++) pr.push(bird(104 - i * 22 + (i % 2 ? 4 : -4), -28 + i * 6, -70));
+    for (let i = 0; i < 5; i++) pr.push(hog(14 + (i % 2 ? 7 : -7), 60 - i * 10, -10));
+    return `<svg viewBox="-170 -60 340 140" width="340" height="140"><g class="pr">${pr.join("")}</g><ellipse cx="0" cy="2" rx="22" ry="8" class="pit"/></svg>`;
   }
 
   function hover(node) {

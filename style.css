@@ -499,7 +499,7 @@ body.dragging-item, body.dragging-item * { cursor: grabbing !important; }
 body.hard #btn-hint { display: none; }
 body.hard .hotspot::before { opacity: 0; animation: none; transition: opacity .2s; }
 body.hard .hotspot:hover::before, body.hard .hotspot.hot::before { opacity: .9; }
-body.hard .hotspot.msg::before { opacity: .85; animation: pulse 2.2s ease-in-out infinite; }
+
 .hc-tag { display: inline-block; margin-left: 14px; padding: 2px 12px; border-radius: 20px; border: 1px solid rgba(255, 120, 90, .7); color: #ffb39a; font: 600 18px "PT Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 18px; width: 1100px; }
 .mode-card { display: flex; flex-direction: column; justify-content: flex-start; text-align: left; padding: 26px 28px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid var(--panel-line); color: var(--ink); cursor: pointer; font: inherit; transition: background .2s, border-color .2s; }
@@ -521,3 +521,20 @@ body.hard .hotspot.msg::before { opacity: .85; animation: pulse 2.2s ease-in-out
 .glint-fx i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fffbe8; }
 @keyframes glintTwinkle { 0%, 100% { opacity: 0; transform: scale(calc(var(--k) * .3)) rotate(0deg); } 20% { opacity: 1; transform: scale(calc(var(--k) * 1.25)) rotate(30deg); } 45% { opacity: 0; transform: scale(calc(var(--k) * .4)) rotate(60deg); } }
 @keyframes glintGlow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* Нарисованные кодом детали у точек: надписи, следы, глаза в темноте */
+.deco { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 4; }
+.deco-msg span { position: absolute; left: 0; top: 0; width: 330px; text-align: center; line-height: 1.05; transform: translate(-50%, -50%) perspective(400px) rotateX(55deg) rotate(-4deg);
+  font: italic 700 28px "Philosopher", Georgia, serif; color: #fff1c8; letter-spacing: .02em;
+  text-shadow: 0 0 6px rgba(255, 170, 70, 1), 0 0 16px rgba(255, 140, 40, .9), 0 0 30px rgba(255, 120, 30, .6); animation: msgGlow 3s ease-in-out infinite; }
+@keyframes msgGlow { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.deco-tracks svg { position: absolute; left: -170px; top: -60px; overflow: visible; }
+.deco-tracks .pr { fill: rgba(70, 100, 140, .42); stroke: rgba(70, 100, 140, .5); stroke-width: 2.2; stroke-linecap: round; }
+.deco-tracks .pr ellipse, .deco-tracks .pr circle { stroke: none; }
+.deco-tracks .pit { fill: rgba(60, 90, 130, .35); }
+.deco-eyes::before { content: ""; position: absolute; left: -70px; top: -60px; width: 140px; height: 150px; border-radius: 50%; background: radial-gradient(ellipse, rgba(5, 10, 18, .85) 0 35%, rgba(5, 10, 18, .5) 55%, rgba(5, 10, 18, 0) 72%); }
+.deco-eyes .eye { position: absolute; top: -18px; width: 12px; height: 7px; border-radius: 50%; background: radial-gradient(ellipse, #fff4c0 0 25%, #ffb020 60%, rgba(255, 140, 0, 0) 100%);
+  box-shadow: 0 0 10px 3px rgba(255, 160, 30, .75); animation: eyeBlink 5s infinite, eyeLook 9s ease-in-out infinite; }
+.deco-eyes .eye.l { left: -17px; } .deco-eyes .eye.r { left: 5px; }
+@keyframes eyeBlink { 0%, 46%, 50%, 92%, 95%, 100% { transform: scaleY(1); } 48%, 93.5% { transform: scaleY(.1); } }
+@keyframes eyeLook { 0%, 30%, 100% { margin-left: 0; } 40%, 60% { margin-left: -4px; } 70%, 85% { margin-left: 4px; } }

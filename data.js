@@ -152,7 +152,7 @@ const SCENES = {
         },
       },
       {
-        id: "msg_village", x: 66, y: 70, label: "Надпись на снегу", kind: "msg",
+        id: "msg_village", x: 66, y: 70, label: "Надпись на снегу", kind: "msg", deco: "msg", msgText: "Впереди нечто потрясающее… отсутствует",
         click: g => eldenMsg(g, "Впереди нечто потрясающее… отсутствует", 1347, true),
       },
       {
@@ -203,7 +203,7 @@ const SCENES = {
     bg: "assets/bg/forest.webp",
     hotspots: [
       {
-        id: "kenshi_note", x: 40, y: 66, area: [36, 61, 44, 70], label: "Записка на палке",
+        id: "kenshi_note", x: 40, y: 70, label: "Записка на палке", sprite: { src: "assets/sprites/note_stick.webp", h: 15, still: true },
         click: g => {
           g.s.flags.egg_kenshi = true; checkEggs(g);
           g.say([
@@ -241,7 +241,7 @@ const SCENES = {
         visible: g => !g.s.flags.tracksSolved, click: g => g.openLogic(),
       },
       {
-        id: "tracks", x: 55, y: 77, area: [49, 69, 62, 83], label: "Следы на снегу",
+        id: "tracks", x: 55, y: 77, area: [49, 69, 62, 83], deco: "tracks", label: "Следы на снегу",
         visible: g => !g.s.flags.tracksSolved,
         click: g => g.openLogic(),
       },
@@ -317,7 +317,7 @@ const SCENES = {
         },
       },
       {
-        id: "msg_lake", x: 42, y: 84, label: "Надпись на льду", kind: "msg",
+        id: "msg_lake", x: 42, y: 84, label: "Надпись на льду", kind: "msg", deco: "msg", msgText: "Впереди сундук",
         click: g => eldenMsg(g, "Впереди сундук", 862),
       },
       {
@@ -379,7 +379,7 @@ const SCENES = {
         },
       },
       {
-        id: "guard", x: 40, y: 47, area: [33, 38, 41, 56], label: "Голос из темноты", kind: "npc",
+        id: "guard", x: 40, y: 47, area: [33, 38, 41, 56], deco: "eyes", label: "Голос из темноты", kind: "npc",
         click: g => gothicGuard(g),
       },
       {
@@ -396,7 +396,7 @@ const SCENES = {
     bg: "assets/bg/peak.webp",
     hotspots: [
       {
-        id: "msg_peak", x: 30, y: 80, label: "Надпись на снегу", kind: "msg",
+        id: "msg_peak", x: 30, y: 80, label: "Надпись на снегу", kind: "msg", deco: "msg", msgText: "Впереди объятия",
         click: g => eldenMsg(g, "Впереди объятия", 2024),
       },
       {
