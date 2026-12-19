@@ -177,6 +177,15 @@
     if (G.selected === id) select(null);
     renderInventory(); save();
   };
+  /* Ёлочные игрушки: счётчик в шапке и всплывающее сообщение, как у ресурсов */
+  G.giveToys = ids => {
+    const fresh = ids.filter(id => TOYS[id] && !G.s.toys.includes(id));
+    if (!fresh.length) return;
+    fresh.forEach(id => G.s.toys.push(id));
+    if (fresh.length === 1) toast(`+1 · Ёлочная игрушка: <b>${TOYS[fresh[0]].name}</b>`, TOYS[fresh[0]].icon);
+    else toast(`+${fresh.length} · Ёлочные игрушки <span class="toy-strip">${fresh.map(id => `<img src="${TOYS[id].icon}" alt="">`).join("")}</span>`, TOY_ICON);
+    sfx("glass"); renderResources("toys"); save();
+  };
   G.addRes = (type, n) => {
     G.s.res[type] = (G.s.res[type] || 0) + n;
     toast(`${n > 0 ? "+" : ""}${n} · ${RESOURCES[type].name}`, RESOURCES[type].icon);
@@ -534,6 +543,10 @@
       d.innerHTML = `<img src="${r.icon}" alt=""><span>${G.s.res[k] || 0}</span>`;
       box.appendChild(d);
     });
+    const t = el("div", "res toys" + (bumped === "toys" ? " bump" : ""));
+    t.title = "Ёлочные игрушки";
+    t.innerHTML = `<img src="${TOY_ICON}" alt=""><span>${(G.s.toys || []).length}</span>`;
+    box.appendChild(t);
   }
 
   function renderInventory() {
@@ -1187,7 +1200,7 @@
       box.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => {
         const id = b.dataset.buy, t = TOYS[id];
         if ((G.s.res.coin || 0) < t.price) return;
-        G.s.res.coin -= t.price; G.s.toys.push(id); renderResources("coin"); save(); sfx("coin");
+        G.s.res.coin -= t.price; G.s.toys.push(id); renderResources("toys"); save(); sfx("coin");
         toast(`Куплено: <b>${t.name}</b>`, t.icon);
         render();
       }));

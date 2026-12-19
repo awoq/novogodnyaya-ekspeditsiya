@@ -437,3 +437,8 @@ body.dragging-item, body.dragging-item * { cursor: grabbing !important; }
 .drop-hover.hotspot::before { inset: 6px; border-color: #fff3c8; }
 .drop-hover.sprite img { filter: drop-shadow(0 0 14px rgba(255,235,170,1)) brightness(1.08); }
 .drop-hover.slot { background: rgba(227,180,92,.28); }
+
+/* Счётчик ёлочных игрушек */
+.res.toys img { height: 44px; }
+.toast .toy-strip { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: middle; }
+.toast .toy-strip img { height: 34px; width: auto; }

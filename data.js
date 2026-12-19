@@ -789,9 +789,8 @@ const TOYS = {
   snowflake:   { name: "Снежинка Вьюги",     icon: "assets/toys/snowflake.webp",   from: "vyuga" },
 };
 
-function giveToys(g, ids) {
-  ids.forEach(id => { if (!g.s.toys.includes(id)) g.s.toys.push(id); });
-}
+const TOY_ICON = "assets/toys/ball_red.webp";
+function giveToys(g, ids) { g.giveToys(ids); }
 
 /* Лавка Лиса */
 function foxTalk(g) {
