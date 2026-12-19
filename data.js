@@ -152,7 +152,7 @@ const SCENES = {
         click: g => g.say([{ who: "master", text: g.s.ending ? "С праздником, экспедиция! Станки поют, игрушки едут. Лучший Новый год за много лет." : "Заглядывай, если что сломается. Кроме сердца — с этим к Тику, он у нас по тонкой механике." }]),
       },
       {
-        id: "plombir_npc", x: 31, y: 97, label: "Пломбир", sprite: { src: "assets/chars/plombir.webp", h: 15 },
+        id: "plombir_npc", x: 31, y: 98, label: "Пломбир", sprite: { src: "assets/chars/plombir_full.webp", h: 18 },
         visible: g => !!g.s.built.snowman,
         click: g => g.say([{ who: "plombir", text: g.s.ending ? "Праздник как праздник. Шумно, светло… Ладно. Мне нравится. Только никому не говори." : "Я не скучаю. Я просто стою. Снеговики так отдыхают." }]),
       },

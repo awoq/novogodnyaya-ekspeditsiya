@@ -1089,12 +1089,12 @@
       const smsg = t => { const m = box.querySelector("#shop-msg"); m.innerHTML = t; };
       box.querySelector('[data-odd="orb"]').addEventListener("click", () => {
         G.s.flags.egg_poe = true; save(); checkEggs(G); sfx("sparkle");
-        smsg("Лиса: «Сфера возвышения? Не продаётся. Даже я не настолько богата»."); });
+        smsg("Лис: «Сфера возвышения? Не продаётся. Даже я не настолько богат»."); });
       const drink = box.querySelector("[data-drink]");
       if (drink) drink.addEventListener("click", e => {
         e.stopPropagation(); G.s.flags.egg_kcd = true; save(); checkEggs(G); sfx("success");
         toast("Игра сохранена. Можно спать спокойно.", RESOURCES.dust.icon);
-        render(); setTimeout(() => { const m = document.querySelector("#shop-msg"); if (m) m.innerHTML = "Лиса: «За счёт заведения. Вообще-то тут всё сохраняется само, но со шнапсом как-то спокойнее»."; }, 0);
+        render(); setTimeout(() => { const m = document.querySelector("#shop-msg"); if (m) m.innerHTML = "Лис: «За счёт заведения. Вообще-то тут всё сохраняется само, но со шнапсом как-то спокойнее»."; }, 0);
       });
       box.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => {
         const id = b.dataset.buy, t = TOYS[id];
