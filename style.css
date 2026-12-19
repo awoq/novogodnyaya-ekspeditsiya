@@ -94,7 +94,7 @@ body.holding #scene { cursor: crosshair; }
 .choice.next:hover { background: rgba(227,180,92,.35); }
 
 /* Modal */
-#modal { position: absolute; inset: 0; background: rgba(5, 10, 18, .7); display: flex; align-items: center; justify-content: center; z-index: 50; animation: fadeIn .2s; }
+#modal { position: absolute; inset: 0; background: rgba(5, 10, 18, .7); display: flex; align-items: center; justify-content: center; z-index: 65; animation: fadeIn .2s; }
 #modal-box { position: relative; background: var(--panel); border: 1px solid var(--panel-line); border-radius: 24px; padding: 36px 44px; min-width: 700px; max-width: 1500px; box-shadow: 0 24px 80px rgba(0,0,0,.6); }
 #modal-box h2 { margin: 0 0 8px; font: 700 40px "Philosopher", Georgia, serif; color: var(--gold); }
 #modal-box .lead { font-size: 26px; color: var(--ink-dim); margin: 0 0 24px; max-width: 1100px; }

@@ -1173,7 +1173,7 @@
         <div class="garland-pick"><span>Гирлянда:</span><button class="gp" data-g="multi">Разноцветная</button><button class="gp" data-g="warm">Тёплая</button><button class="gp" data-g="off">Без гирлянды</button></div>
         <p class="decor-msg" id="d-msg"></p>
         <div class="row"><button class="btn" id="d-card">Сохранить открытку</button><button class="btn secondary" id="d-done">Готово</button></div>
-      </div></div>`);
+      </div></div>`, () => renderScene());
     box.classList.add("wide");
     const area = box.querySelector("#d-area"), tray = box.querySelector("#d-tray"), tb = box.querySelector("#d-tb");
     normPlaced(); treeDecor(tb, true, false);
