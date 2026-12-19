@@ -454,6 +454,13 @@
         node.style.left = hs.x + "%"; node.style.top = hs.y + "%";
         if (hs.icon) { const ic = el("img", "hs-icon"); ic.src = hs.icon; ic.alt = ""; node.appendChild(ic); }
       }
+      if (hs.glint) {
+        const fx = el("div", "glint-fx");
+        fx.style.left = hs.x + "%"; fx.style.top = hs.y + "%";
+        fx.innerHTML = [[-20, -6, 0, 1], [18, -14, .45, .8], [6, 12, .9, 1], [-14, 16, 1.35, .7], [28, 6, 1.75, .65]]
+          .map(([dx, dy, d, k]) => `<i style="left:${dx}px;top:${dy}px;animation-delay:${d}s;--k:${k}"></i>`).join("");
+        root.appendChild(fx);
+      }
       node.dataset.label = hs.label;
       node.dataset.hs = hs.id;
       node.addEventListener("click", e => { e.stopPropagation(); clickHotspot(hs); });
@@ -1275,7 +1282,7 @@
         edges.has(e) ? edges.delete(e) : edges.add(e);
         sfx("twinkle"); sel = null; check(); render();
       }));
-      svg.querySelectorAll(".sky-line").forEach(l => l.addEventListener("click", () => { if (solved) return; edges.delete(l.dataset.e); render(); }));
+      svg.querySelectorAll(".sky-line").forEach(l => l.addEventListener("click", () => { if (solved) return; edges.delete(l.dataset.e); sel = null; check(); render(); }));
     };
     const check = () => {
       if (edges.size === target.size && [...target].every(e => edges.has(e))) {

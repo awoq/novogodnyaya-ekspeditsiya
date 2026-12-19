@@ -166,7 +166,7 @@ const SCENES = {
         click: g => g.say([{ who: "plombir", text: g.s.ending ? "Праздник как праздник. Шумно, светло… Ладно. Мне нравится. Только никому не говори." : "Я не скучаю. Я просто стою. Снеговики так отдыхают." }]),
       },
       {
-        id: "glint", x: 58, y: 80, area: [55, 76, 61, 84], label: "Что-то блестит в снегу",
+        id: "glint", x: 58, y: 80, area: [55, 76, 61, 84], glint: true, label: "Что-то блестит в снегу",
         visible: g => !g.s.flags.tickFixed && !g.hasItem("tick_gear"),
         click: g => {
           g.giveItem("tick_gear");
