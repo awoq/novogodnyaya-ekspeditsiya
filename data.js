@@ -823,7 +823,9 @@ function eldenMsg(g, text, rating, egg) {
   const lines = [{ who: null, text: `Кто-то вывел на снегу светящимися буквами: «${text}». Ниже приписка: «Оценили: ${n}».` }];
   if (!g.s.flags[k]) lines.push({ who: null, text: "Оценить надпись?", choices: [
     { text: "«Хорошо»", then: g => { g.s.flags[k] = true; g.say([{ who: null, text: "Где-то в другом мире у чьего-то автора надписи восстановилось немного здоровья." }]); } },
-    { text: "«Плохо»", then: g => g.say([{ who: "tick", text: "Строго ты. Хотя справедливо." }]) },
+    { text: "«Плохо»", then: g => g.say([g.s.flags.tickFixed
+      ? { who: "tick", text: "Строго ты. Хотя справедливо." }
+      : { who: null, text: "Снег под надписью обиженно осыпался. Видимо, автор старался." }]) },
   ] });
   g.say(lines);
 }
