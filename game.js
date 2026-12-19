@@ -19,6 +19,7 @@
     hints: 0,
     toys: [],
     placed: [], garland: "multi",
+    flakes: [],
     ending: null,
     time: 0,
     finishedTime: null,
@@ -453,6 +454,18 @@
       root.appendChild(node);
     });
 
+    // Тайные снежинки
+    SNOWFLAKES.filter(f => f.scene === G.s.scene && !G.s.flakes.includes(f.id)).forEach(f => {
+      const node = el("div", "secret-flake");
+      node.style.left = f.x + "%"; node.style.top = f.y + "%";
+      node.style.setProperty("--d", (-Math.random() * 4).toFixed(2) + "s");
+      node.innerHTML = FLAKE_SVG;
+      node.dataset.label = "Странная снежинка"; node.dataset.flake = f.id;
+      node.addEventListener("click", e => { e.stopPropagation(); catchFlake(f, node); });
+      hover(node);
+      root.appendChild(node);
+    });
+
     const t = el("div", "scene-title", sc.title); root.appendChild(t);
     if (!(G.s.flags.noSnow && G.s.scene === "village")) root.appendChild(snow());
   }
@@ -500,6 +513,17 @@
     hs.click && hs.click(G);
     // подобранный предмет должен сразу исчезнуть со сцены (если не открылся диалог — тот обновит сцену сам)
     if (!G.busy && G.s.scene === sceneAtClick) renderScene();
+  }
+
+  function catchFlake(f, node) {
+    if (G.busy || G.s.flakes.includes(f.id)) return;
+    $("#tooltip").classList.add("hidden");
+    if (G.selected) select(null);
+    G.s.flakes.push(f.id); save();
+    node.classList.add("caught"); node.style.pointerEvents = "none";
+    sfx("sparkle");
+    setTimeout(() => node.remove(), 900);
+    onSnowflake(G, G.s.flakes.length);
   }
 
   function clickBuilding(id) {
@@ -778,7 +802,7 @@
       const has = !!G.s.ach[a.id];
       return `<div class="ach-item${has ? " got" : ""}"><div class="ach-star">★</div><div><div class="ach-name">${has ? a.name : "???"}</div><div class="ach-desc">${has ? a.desc : "Пока секрет"}</div></div></div>`;
     }).join("");
-    openModal(`<h2>Достижения · ${got} из ${ACHIEVEMENTS.length}</h2><p class="lead">Некоторые достижения взаимоисключающие — придётся выбирать.</p><div class="ach-list">${items}</div>`);
+    openModal(`<h2>Достижения · ${got} из ${ACHIEVEMENTS.length}</h2><p class="lead">Некоторые достижения взаимоисключающие — придётся выбирать.</p>${G.s.flakes.length ? `<p class="flake-count"><img src="${FLAKE_ICON}" alt="">Тайные снежинки: <b>${G.s.flakes.length} из ${SNOWFLAKES.length}</b></p>` : ""}<div class="ach-list">${items}</div>`);
   }
 
   /* Меню */
@@ -1408,6 +1432,7 @@
         <div><span>Достижения</span><b>${got} из ${ACHIEVEMENTS.length}</b></div>
         <div><span>Тайники</span><b>${secretsFound()} из 5</b></div>
         <div><span>Подсказки Тика</span><b>${G.s.hints}</b></div>
+        <div><span>Тайные снежинки</span><b>${G.s.flakes.length} из ${SNOWFLAKES.length}</b></div>
       </div>
       <p class="end-thanks">Спасибо, что прошли «Новогоднюю экспедицию»!</p>
       <p class="decor-msg" id="e-msg" style="min-height:0;margin:0 0 12px"></p>
@@ -1434,9 +1459,9 @@
       c.fillText("НОВОГОДНЯЯ ЭКСПЕДИЦИЯ", 70, 92);
       c.fillStyle = "#f4ead6"; c.font = "700 50px Philosopher, Georgia, serif"; c.fillText("Вот как ты встретил", 70, 150); c.fillText("Новый год", 70, 205);
       const rows = [["Время", fmtTime(G.s.finishedTime || G.s.time)], ["Концовка", ENDING_NAMES[G.s.ending] || "—"],
-        ["Достижения", `${ACHIEVEMENTS.filter(a => G.s.ach[a.id]).length} из ${ACHIEVEMENTS.length}`], ["Тайники", `${secretsFound()} из 5`], ["Подсказки Тика", String(G.s.hints)]];
+        ["Достижения", `${ACHIEVEMENTS.filter(a => G.s.ach[a.id]).length} из ${ACHIEVEMENTS.length}`], ["Тайники", `${secretsFound()} из 5`], ["Снежинки", `${G.s.flakes.length} из ${SNOWFLAKES.length}`], ["Подсказки Тика", String(G.s.hints)]];
       rows.forEach(([k, v], i) => {
-        const y = 268 + i * 66;
+        const y = 262 + i * 60;
         c.font = "400 30px 'PT Sans', sans-serif"; c.fillStyle = "#c9bfa8"; c.fillText(k, 70, y);
         c.font = "700 38px 'PT Sans', sans-serif"; c.fillStyle = "#f4ead6"; c.fillText(v, 340, y);
       });

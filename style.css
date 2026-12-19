@@ -320,7 +320,7 @@ canvas.fireworks { position: absolute; inset: 0; width: 1920px; height: 1080px; 
 body.busy #tick-pal { pointer-events: none; }
 
 /* Итоги */
-.end-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 22px 0 6px; }
+.end-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0 6px; }
 .end-grid div { padding: 14px 10px; border-radius: 14px; background: rgba(255,255,255,.06); display: flex; flex-direction: column; gap: 4px; }
 .end-grid span { font-size: 23px; color: var(--ink-dim); }
 .end-grid b { font-size: 28px; color: var(--ink); }
@@ -442,3 +442,12 @@ body.dragging-item, body.dragging-item * { cursor: grabbing !important; }
 .res.toys img { height: 44px; }
 .toast .toy-strip { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: middle; }
 .toast .toy-strip img { height: 34px; width: auto; }
+
+/* Тайные снежинки */
+.secret-flake { position: absolute; width: 60px; height: 60px; transform: translate(-50%, -50%); cursor: pointer; z-index: 6; display: grid; place-items: center; }
+.secret-flake svg { width: 30px; height: 30px; filter: drop-shadow(0 0 3px rgba(200, 235, 255, .95)) drop-shadow(0 0 9px rgba(130, 195, 255, .75)); animation: sflake 4.5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes sflake { 0%, 100% { opacity: .62; transform: rotate(0deg) scale(.9); } 50% { opacity: 1; transform: rotate(30deg) scale(1.06); } }
+.secret-flake.caught svg { animation: flakeCatch .9s ease-out forwards; }
+@keyframes flakeCatch { 0% { opacity: 1; transform: scale(1); } 30% { opacity: 1; transform: scale(1.8) rotate(60deg); } 100% { opacity: 0; transform: translateY(-90px) scale(.6) rotate(200deg); } }
+.flake-count { display: flex; align-items: center; gap: 10px; margin: -4px 0 14px; font-size: 24px; color: #cfe9ff; }
+.flake-count img { width: 30px; height: 30px; filter: drop-shadow(0 0 6px rgba(130, 195, 255, .8)); }

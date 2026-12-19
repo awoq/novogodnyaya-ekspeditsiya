@@ -63,6 +63,7 @@ const ACHIEVEMENTS = [
   { id: "perfect",    name: "Перфекционист",    desc: "Все секреты и Фабрика" },
   { id: "first_build",name: "Первый камень",    desc: "Починить первое здание" },
   { id: "insider",    name: "Свой человек",     desc: "Найти все отсылки к любимым играм" },
+  { id: "flakes",     name: "Ловец снежинок",   desc: "Найти все тайные снежинки" },
 ];
 
 /* Здания деревни. cost — какой ресурс и сколько нужно. */
@@ -789,7 +790,56 @@ const TOYS = {
   gear:        { name: "Латунная шестерёнка",icon: "assets/toys/gear.webp",        from: "factory" },
   crystal:     { name: "Ледяной кристалл",   icon: "assets/toys/crystal.webp",     from: "factory" },
   snowflake:   { name: "Снежинка Вьюги",     icon: "assets/toys/snowflake.webp",   from: "vyuga" },
+  globe:       { name: "Снежный шар",        icon: "assets/toys/globe.webp",       from: "flakes" },
 };
+
+/* Тайные снежинки: 10 штук по всем локациям, без маркеров. x/y — в процентах сцены. */
+const SNOWFLAKES = [
+  { id: "v1", scene: "village", x: 7,  y: 40 },   // на крыше лавки
+  { id: "v2", scene: "village", x: 94, y: 31 },   // в ветвях большой ели справа
+  { id: "f1", scene: "forest",  x: 74, y: 16 },   // на ветке у луны
+  { id: "f2", scene: "forest",  x: 66, y: 44 },   // на нижней лапе ёлки у ручья
+  { id: "l1", scene: "lake",    x: 61, y: 47 },   // на опоре моста
+  { id: "l2", scene: "lake",    x: 82, y: 45 },   // под коньком избушки
+  { id: "c1", scene: "cave",    x: 70, y: 28 },   // среди кристаллов под сводом
+  { id: "c2", scene: "cave",    x: 5,  y: 68 },   // в друзе кристаллов у входа
+  { id: "p1", scene: "peak",    x: 14, y: 20 },   // среди созвездий
+  { id: "w1", scene: "factory", x: 18, y: 36 },   // на заиндевевшем окне
+];
+
+const FLAKE_SVG = (() => {
+  const arm = `<line x1="0" y1="0" x2="0" y2="-42"/><polyline points="-11,-27 0,-18 11,-27"/><polyline points="-8,-39 0,-31 8,-39"/>`;
+  const arms = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a})">${arm}</g>`).join("");
+  return `<svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#eaf6ff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">${arms}</g><circle r="7" fill="#d6efff"/></svg>`;
+})();
+const FLAKE_ICON = "data:image/svg+xml," + encodeURIComponent(FLAKE_SVG);
+
+function onSnowflake(g, n) {
+  const total = SNOWFLAKES.length;
+  if (n === total) {
+    g.say([
+      { who: null, text: "Десятая снежинка ложится к остальным — и все они вдруг слипаются в звонкий стеклянный шар. Внутри идёт снег над крошечной деревней." },
+      { who: "tick", text: "Снежный шар! Говорят, Вьюга делает такой раз в сто лет — для того, кто нашёл всё, что она обронила." },
+      { who: "tick", text: "Ему самое место на ёлке." },
+    ], () => { g.giveToys(["globe"]); g.unlockAch("flakes"); });
+    return;
+  }
+  if (g.s.flags.tickFixed && !g.s.flags.flakeTalk) {
+    g.s.flags.flakeTalk = true;
+    g.say([
+      n === 1 ? { who: null, text: "Снежинка не тает в ладони — она тёплая и тихо светится." }
+              : { who: null, text: `Ещё одна светящаяся снежинка. Теперь их у тебя ${n}.` },
+      { who: "tick", text: "Искорка Вьюги! Она роняет их, когда кружит над округой. Говорят, всего их десять." },
+      { who: "tick", text: "Соберёшь все — посмотрим, что получится. Только чур искать самому: я тут не помощник." },
+    ]);
+    return;
+  }
+  if (n === 1) {
+    g.say([{ who: null, text: "Снежинка не тает в ладони — она тёплая и тихо светится. Кажется, где-то есть и другие." }]);
+    return;
+  }
+  g.toast(`Тайная снежинка · <b>${n} из ${total}</b>`, FLAKE_ICON);
+}
 
 const TOY_ICON = "assets/toys/ball_red.webp";
 function giveToys(g, ids) { g.giveToys(ids); }
