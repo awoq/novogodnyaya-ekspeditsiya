@@ -72,12 +72,12 @@ const BUILDINGS = {
   snowman: {
     name: "Домик снеговика", res: "crystal", cost: 3,
     broken: "assets/sprites/snowman_broken.webp", fixed: "assets/sprites/snowman_fixed.webp",
-    x: 17, y: 97, h: 31,
+    x: 20, y: 100, h: 29,
   },
   workshop: {
     name: "Мастерская подарков", res: "gear", cost: 3,
     broken: "assets/sprites/workshop_broken.webp", fixed: "assets/sprites/workshop_fixed.webp",
-    x: 81, y: 99, h: 38,
+    x: 80, y: 100, h: 33,
   },
   observatory: {
     name: "Обсерватория", res: "dust", cost: 3,
