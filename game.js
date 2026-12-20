@@ -1402,6 +1402,12 @@
   }
 
   /* Украшение ёлки */
+  // силуэт ёлки (tree_bare.webp): для каждой из 40 полос по высоте — левый и правый край веток, доли ширины
+  const TREE_ROWS = [[.494,.506],[.491,.509],[.464,.534],[.48,.525],[.419,.577],[.429,.564],[.364,.635],[.385,.614],[.432,.569],[.36,.638],
+    [.393,.596],[.327,.686],[.303,.687],[.362,.63],[.37,.638],[.271,.749],[.254,.732],[.317,.679],[.321,.673],[.296,.794],
+    [.195,.79],[.219,.705],[.292,.751],[.256,.762],[.219,.756],[.154,.832],[.14,.865],[.224,.833],[.249,.751],[.181,.849],
+    [.113,.878],[.14,.845],[.177,.843],[.111,.892],[.113,.888],[.101,.902],[.063,.951],[.101,.919],[.16,.898],[.232,.74]];
+
   function openDecorate() {
     const TOY_H = 81;
     const box = openModal(`<div class="decor">
@@ -1444,8 +1450,16 @@
       });
       if (!tray.children.length) tray.appendChild(el("div", "tray-empty", "Все игрушки на ёлке!"));
     };
+    const onTree = (xn, yn) => {
+      const n = TREE_ROWS.length, row = Math.floor(yn * n);
+      if (row < 3 || row > n - 3 || xn < 0 || xn > 1) return false;
+      const near = [row - 1, row, row + 1].map(i => TREE_ROWS[i]);
+      return xn >= Math.min(...near.map(r => r[0])) - 0.02 && xn <= Math.max(...near.map(r => r[1])) + 0.02;
+    };
+    const inRect = (ev, r) => ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
     const startDrag = (e, id, idx) => {
       e.preventDefault();
+      const from = e.currentTarget.getBoundingClientRect(), old = idx >= 0 ? G.s.placed[idx] : null;
       const ghost = el("img", "decor-ghost"); ghost.src = TOYS[id].icon; ghost.style.height = TOY_H + "px";
       $("#stage").appendChild(ghost);
       const move = ev => {
@@ -1454,15 +1468,33 @@
       };
       move(e);
       if (idx >= 0) { G.s.placed.splice(idx, 1); renderAll(); }
+      const msg = box.querySelector("#d-msg");
       const up = ev => {
         window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
-        ghost.remove();
-        const ar = area.getBoundingClientRect();
-        if (ev.clientX >= ar.left && ev.clientX <= ar.right && ev.clientY >= ar.top && ev.clientY <= ar.bottom) {
-          const tr = tb.getBoundingClientRect();
-          G.s.placed.push({ id, x: (ev.clientX - tr.left) / tr.width, y: (ev.clientY - tr.top) / tr.height, t: 1 }); sfx("glass");
+        const tr = tb.getBoundingClientRect(), xn = (ev.clientX - tr.left) / tr.width, yn = (ev.clientY - tr.top) / tr.height;
+        if (inRect(ev, area.getBoundingClientRect()) && onTree(xn, yn)) {
+          // повесили на ветку: игрушка качается
+          ghost.remove();
+          G.s.placed.push({ id, x: xn, y: yn, t: 1 }); sfx("glass"); msg.textContent = "";
+          save(); renderAll();
+          const last = tb.querySelectorAll(".decor-toy"); if (last.length) last[last.length - 1].classList.add("swing");
+          return;
         }
-        save(); renderAll();
+        if (old && inRect(ev, box.querySelector(".decor-side").getBoundingClientRect())) {
+          // сняли с ёлки и унесли в коробку
+          ghost.remove(); msg.textContent = ""; save(); renderAll(); return;
+        }
+        // мимо ёлки: игрушка возвращается туда, откуда её взяли
+        const sr = $("#stage").getBoundingClientRect(), s = k();
+        const tx = old ? tr.left + old.x * tr.width : from.left + from.width / 2, ty = old ? tr.top + old.y * tr.height : from.top + from.height / 2;
+        ghost.classList.add("back");
+        ghost.style.left = (tx - sr.left) / s + "px"; ghost.style.top = (ty - sr.top) / s + "px";
+        msg.textContent = "Игрушку можно повесить только на ветки ёлки.";
+        setTimeout(() => {
+          ghost.remove();
+          if (old) { G.s.placed.splice(Math.min(idx, G.s.placed.length), 0, old); save(); }
+          renderAll();
+        }, 280);
       };
       window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
     };
@@ -1628,8 +1660,8 @@
         <button class="mode-card" data-mode="normal"><div class="mode-name">Обычная</div>
           <div class="mode-desc">Для первого знакомства с Огоньком. Тик подсказывает, если застрянешь, а всё важное подсвечено золотыми кругами.</div></button>
         <button class="mode-card hard" data-mode="hard"><div class="mode-name">Хардкор</div>
-          <div class="mode-desc">Для второго прохождения. Подсказок нет, круги видны только под курсором, а у всех головоломок другие условия и ответы: замёрзший ручей, механизм, шлюз, зеркала, надпись, Эхо, звёзды, следы на снегу. Терминалы дают меньше попыток.</div>
-          <div class="mode-note">Сюжет, жители и шутки — те же.</div></button>
+          <div class="mode-desc">Лучше всего — для второго прохождения. Подсказок нет, круги видны только под курсором, а у всех головоломок другие условия и ответы: замёрзший ручей, механизм, шлюз, зеркала, надпись, Эхо, звёзды, следы на снегу. Терминалы дают меньше попыток.</div>
+          <div class="mode-note">Сюжет, жители и шутки — те же. Любишь, когда трудно? Можно рискнуть и начать сразу с хардкора.</div></button>
       </div>`);
     b.querySelectorAll(".mode-card").forEach(c => c.addEventListener("click", () => {
       closeModal(); wipe(); G.s = fresh(); G.s.hard = c.dataset.mode === "hard"; startNew();
